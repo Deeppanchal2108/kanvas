@@ -48,14 +48,14 @@ export type Shape =
   };
 
 
-export class Game{
+export class Game {
 
-  private startX=0;
-  private startY=0;
+  private startX = 0;
+  private startY = 0;
 
   private clicked: boolean;
   roomId: string;
-  socket: WebSocket|null;
+  socket: WebSocket | null;
   sharedKey: string;
   canvas: HTMLCanvasElement;
 
@@ -79,6 +79,8 @@ export class Game{
   existingShape: Shape[] = [];
 
 
+  private isSelecting: boolean;
+  private selectedShape: Shape | null;
   private canvasBgColor: string;
   private canvasStrokeColor: string;
   private canvasStrokeWidth: number;
@@ -88,7 +90,7 @@ export class Game{
   private pencilCoords: Array<{ x: number, y: number }> = [];
 
   constructor(roomId: string,
-    socket: WebSocket|null,
+    socket: WebSocket | null,
     sharedKey: string,
     canvas: HTMLCanvasElement) {
     this.canvas = canvas;
@@ -99,17 +101,19 @@ export class Game{
     this.ctx = canvas.getContext('2d')!;
     this.dpr = window.devicePixelRatio || 1;
 
-    this.existingShape=[]
+    this.existingShape = []
     this.panX = 0;
     this.panY = 0;
     this.scale = 1;
     this.clicked = false;
 
+    this.selectedShape = null;
     this.isDrawing = false;
 
     this.canvasRect = canvas.getBoundingClientRect()
-    
 
+
+    this.isSelecting = false;
 
     this.canvasBgColor = "#121212";
     this.canvasStrokeColor = "white";
@@ -187,7 +191,91 @@ export class Game{
 
 
 
-// canvas can`t adjust itself when anythign chanegs soo we have to clear the canvas and redraw everything over any changes 
+  draw(shape: Shape) {
+    if (shape.type === 'rect') {
+      this.ctx.beginPath();
+      this.ctx.roundRect(shape.x, shape.y, shape.width, shape.height, [25]);
+      this.ctx.stroke();
+    } else if (shape.type === "elip") {
+      this.ctx.beginPath();
+      this.ctx.ellipse(
+        shape.centerX,
+        shape.centerY,
+        Math.abs(shape.radiusX),
+        Math.abs(shape.radiusY),
+        0,
+        0,
+        2 * Math.PI,
+      );
+      this.ctx.stroke();
+    } else if (shape.type === "line") {
+      this.ctx.beginPath();
+      this.ctx.moveTo(shape.startX, shape.startY);
+      this.ctx.lineTo(shape.endX, shape.endY);
+      this.ctx.closePath();
+      this.ctx.stroke();
+    } else if (shape.type === "text") {
+      const fontSize = 20;
+
+      const shapeArr = shape.content.split(/\r?\n/);
+      for (let i = 0; i < shapeArr.length; i++) {
+        this.ctx.fillText(
+          shapeArr[i] ?? '',
+          shape.x,
+          shape.y + fontSize + 8 + i * 24,
+        );
+      }
+    } else if (shape.type === "pencil") {
+      if (shape.pencilCoords && shape.pencilCoords.length > 0) {
+        this.ctx.beginPath();
+        this.ctx.lineCap = "round";
+        this.ctx.lineJoin = "round";
+
+
+        type PencilCoord = {
+          x: number;
+          y: number;
+        };
+        const coords: PencilCoord[] = shape.pencilCoords! ?? [];
+        if (!coords || coords.length === 0) return;
+
+
+
+        if (coords && coords.length < 3) {
+          // Not much points for quadratic curves
+          this.ctx.moveTo(coords[0].x, coords[0].y);
+          for (let i = 1; i < coords.length; i++) {
+            this.ctx.lineTo(coords[i].x, coords[i].y);
+          }
+        } else {
+
+          this.ctx.moveTo(coords[0].x, coords[0].y);
+
+          for (let i = 1; i < coords.length - 1; i++) {
+            const currentPoint = coords[i];
+            const nextPoint = coords[i + 1];
+            const endX = (currentPoint.x + nextPoint.x) / 2;
+            const endY = (currentPoint.y + nextPoint.y) / 2;
+
+            this.ctx.quadraticCurveTo(
+              currentPoint.x,
+              currentPoint.y,
+              endX,
+              endY,
+            );
+          }
+
+          // Draw final segment
+          const lastPoint = coords[coords.length - 1];
+          this.ctx.lineTo(lastPoint.x, lastPoint.y);
+        }
+
+        this.ctx.stroke();
+      }
+    }
+  }
+
+  // canvas can`t adjust itself when anythign chanegs soo we have to clear the canvas and redraw everything over any changes 
   render = () => {
 
     // Save current canvas state
@@ -212,16 +300,32 @@ export class Game{
     this.ctx.font = this.canvasFontType;
     this.ctx.fillStyle = this.canvasFontColor;
 
+    this.existingShape.forEach((shape) => {
+      if (this.isShapeVisible(shape)) {
+        this.draw(shape)
+      }
+    })
 
+    //if the shape is selected and user is in selecting mode than call that fun
+    if (this.selectedShape && this.isSelecting) {
+      this.selector(this.selectedShape);
+    }
+
+    this.ctx.restore();
 
   }
 
-  getCanvasCoordinates = (clientX: number, clientY: number) => {
+
+  selector = (shape: Shape) => {
     
+  }
+
+  getCanvasCoordinates = (clientX: number, clientY: number) => {
+
     //where did the user clicked inside the visible screen 
     return {
       x: clientX - this.canvasRect.left,
-      y : clientY- this.canvasRect.right
+      y: clientY - this.canvasRect.top
     }
   }
 
@@ -231,7 +335,7 @@ export class Game{
 
 
   getActualCoord = (screenX: number, screenY: number) => {
-  
+
     const canvasCoords = this.getCanvasCoordinates(screenX, screenY);
     //the real position in canvas wrt everythign
     return {
