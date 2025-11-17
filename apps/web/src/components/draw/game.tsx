@@ -316,10 +316,6 @@ export class Game {
   }
 
 
-  selector = (shape: Shape) => {
-    
-  }
-
   getCanvasCoordinates = (clientX: number, clientY: number) => {
 
     //where did the user clicked inside the visible screen 
@@ -330,6 +326,158 @@ export class Game {
   }
 
 
+  selector = (shape: Shape) => {
+    this.ctx.save();
+    this.ctx.strokeStyle = this.canvasSelectorStroke;
+    this.ctx.lineWidth = this.canvasSelectorStrokeWidth / this.scale;
+    if (shape.type === "rect") {
+      const X = shape.x;
+      const Y = shape.y;
+      const H = shape.height;
+      const W = shape.width;
+      this.selectorShape(X, Y, W, H);
+    } else if (shape.type === "elip") {
+      const X = shape.centerX - shape.radiusX;
+      const Y = shape.centerY - shape.radiusY;
+      const W = 2 * shape.radiusX;
+      const H = 2 * shape.radiusY;
+      this.selectorShape(X, Y, W, H);
+    } else if (shape.type === "line") {
+      const sx = shape.startX;
+      const sy = shape.startY;
+      const ex = shape.endX;
+      const ey = shape.endY;
+
+      if (sx < ex && sy < ey) {
+        const X = sx;
+        const Y = sy;
+        const W = ex - sx;
+        const H = ey - sy;
+        this.selectorShape(X, Y, W, H);
+      } else if (ex < sx && ey < sy) {
+        const X = ex;
+        const Y = ey;
+        const W = sx - ex;
+        const H = sy - ey;
+        this.selectorShape(X, Y, W, H);
+      } else if (sx == ex && sy < ey) {
+        const X = sx - 2;
+        const Y = sy;
+        const W = 4;
+        const H = ey - sy;
+        this.selectorShape(X, Y, W, H);
+      } else if (sx == ex && ey < sy) {
+        const X = ex - 2;
+        const Y = ey;
+        const W = 4;
+        const H = sy - ey;
+        this.selectorShape(X, Y, W, H);
+      } else if (sx < ex && ey < sy) {
+        const X = sx;
+        const Y = ey;
+        const W = ex - sx;
+        const H = sy - ey;
+        this.selectorShape(X, Y, W, H);
+      } else if (ex < sx && sy < ey) {
+        const X = ex;
+        const Y = sy;
+        const W = sx - ex;
+        const H = ey - sy;
+        this.selectorShape(X, Y, W, H);
+      } else if (sx < ex && sy == ey) {
+        const X = sx;
+        const Y = sy - 2;
+        const W = ex - sx;
+        const H = 4;
+        this.selectorShape(X, Y, W, H);
+      } else if (ex < sx && sy == ey) {
+        const X = ex;
+        const Y = ey - 2;
+        const W = sx - ex;
+        const H = 4;
+        this.selectorShape(X, Y, W, H);
+      }
+    } else if (shape.type === "text") {
+      const X = shape.x;
+      const Y = shape.y + 8;
+      const W = shape.width || 150;
+      const H = (shape.nol | 1) * 24 + 8;
+      this.selectorShape(X, Y, W, H);
+    } else if (shape.type === "pencil") {
+      const len = shape.pencilCoords.length;
+      let lx = shape.pencilCoords[0].x;
+      let ly = shape.pencilCoords[0].y;
+      let hx = shape.pencilCoords[0].x;
+      let hy = shape.pencilCoords[0].y;
+      for (let i = 0; i < len; i++) {
+        const x = shape.pencilCoords[i].x;
+        const y = shape.pencilCoords[i].y;
+        hx = Math.max(hx, x);
+        hy = Math.max(hy, y);
+        lx = Math.min(lx, x);
+        ly = Math.min(ly, y);
+      }
+
+      const X = lx;
+      const Y = ly;
+      const W = hx - lx;
+      const H = hy - ly;
+      this.selectorShape(X, Y, W, H);
+    }
+    this.ctx.restore();
+  };
+
+
+   selectorShape = (X: number, Y: number, W: number, H: number) => {
+    const P = 8 / this.scale; 
+    const sqr = 8 / this.scale;
+
+    this.ctx.beginPath();
+     
+     
+     //circle on the top in center
+    this.ctx.ellipse(
+      (2 * X + W) / 2,
+      Y - 3 * P,
+      4 / this.scale,
+      4 / this.scale,
+      0,
+      0,
+      2 * Math.PI,
+    );
+
+    // four-sqaures
+    this.ctx.roundRect(X - P - sqr / 2, Y - P - sqr / 2, sqr, sqr, [
+      2.15 / this.scale,
+    ]); // top-left sqaure
+    this.ctx.roundRect(X - P - sqr / 2, Y + H + P - sqr / 2, sqr, sqr, [
+      2.15 / this.scale,
+    ]); //bottom-left sqaure
+    this.ctx.roundRect(X + W + P - sqr / 2, Y - P - sqr / 2, sqr, sqr, [
+      2.15 / this.scale,
+    ]); // top-right sqaure
+    this.ctx.roundRect(X + W + P - sqr / 2, Y + H + P - sqr / 2, sqr, sqr, [
+      2.15 / this.scale,
+    ]); // bottom-right sqaure
+
+    // left-line
+    this.ctx.moveTo(X - P, Y - P + sqr / 2);
+    this.ctx.lineTo(X - P, Y + H + P - sqr / 2);
+
+    // top-line
+    this.ctx.moveTo(X - P + sqr / 2, Y - P);
+    this.ctx.lineTo(X + W + P - sqr / 2, Y - P);
+
+    // right-line
+    this.ctx.moveTo(X + W + P, Y - P + sqr / 2);
+    this.ctx.lineTo(X + W + P, Y + H + P - sqr / 2);
+
+    // bottom-line
+    this.ctx.moveTo(X - P + sqr / 2, Y + H + P);
+    this.ctx.lineTo(X + W + P - sqr / 2, Y + H + P);
+    this.ctx.closePath();
+    this.ctx.stroke();
+  };
 
 
 
