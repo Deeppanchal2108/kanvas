@@ -1,4 +1,5 @@
 import { Tool } from "../canvas/canvas";
+import { getExistingShape } from "./http";
 export type Shape =
   | {
     type: "rect";
@@ -83,6 +84,7 @@ export class Game {
 
   private savePanTimeout: number | undefined;
 
+  onSelectChange: ((status: boolean) => void) | null = null;
   private saveScaleTimeout: number | undefined;
   existingShape: Shape[] = [];
   onToolChange: ((tool: Tool) => void) | null = null;
@@ -103,6 +105,9 @@ export class Game {
 
   private liveMouseX;
   private liveMouseY;
+
+  private minScale: number = 0.3;
+  private maxScale: number = 10;
 
   private canvasPreviewStrokeColor: string;
   private canvasPreviewStrokeWidth: number;
@@ -158,6 +163,8 @@ export class Game {
 
 
 
+
+
   savePanCoords = () => {
     if (this.panX !== this.lastSavedPan.x || this.panY !== this.lastSavedPan.y) {
       
@@ -183,6 +190,109 @@ export class Game {
     }
   }
 
+
+  async initialize() {
+
+    try {
+      this.existingShape = await getExistingShape(this.roomId, this.sharedKey);
+      if (this.onToolChange) {
+        this.onToolChange("grab");
+      }
+      
+    } catch (err) {
+      this
+        .existingShape = [];
+    }
+    this.render()
+    
+  
+
+  }
+
+
+  initMouseHandlers() {
+    this.canvas.addEventListener("pointerdown", this.pointDownHandler)
+    window.addEventListener("pointermove", this.pointMoveHandler)
+    window.addEventListener("pointerup", this.pointUpHandler)
+    window.addEventListener("keydown", this.keyDownHandler)
+  }
+
+
+  initZoomHandlers() {
+    this.canvas.addEventListener("wheel", this.wheelHandler, {
+      passive: false,
+    });
+    document.addEventListener("wheel", this.preventBrowserZoom, {
+      passive: false,
+    });
+  }
+
+
+  wheelHandler = (e: WheelEvent) => {
+    e.preventDefault();
+
+    const zoomIntensity = 0.09;
+    // determine scroll up or down 
+    const wheel = e.deltaY < 0 ? 1 : -1;
+    const zoom = Math.exp(wheel * zoomIntensity);
+    this.updateCanvasRect();
+
+    // mouse coords relative to the canvas
+    const mouseCanvasPos = this.getCanvasCoordinates(e.clientX, e.clientY);
+
+    // Calculate world position before zoom
+    const worldPosBefore = {
+      x: (mouseCanvasPos.x - this.panX) / this.scale,
+      y: (mouseCanvasPos.y - this.panY) / this.scale,
+    };
+
+    // apply zoom in this range
+    const newScale = this.scale * zoom;
+    if (newScale >= this.minScale && newScale <= this.maxScale) {
+      this.scale = newScale;
+
+      // Calculate the new pan position to keep the mouse position fixed
+      this.panX = mouseCanvasPos.x - worldPosBefore.x * this.scale;
+      this.panY = mouseCanvasPos.y - worldPosBefore.y * this.scale;
+      this.savePanCoords();
+      this.saveScale();
+      this.render();
+    }
+  };
+
+  preventBrowserZoom = (e: WheelEvent) => {
+    if (e.ctrlKey || e.metaKey) {
+      e.preventDefault();
+    }
+  };
+
+  registerToolChangeCallback(callback: (tool: Tool) => void) {
+    this.onToolChange = callback;
+  }
+
+  registerPanningCallback(callback: (status: boolean) => void) {
+    this.onPanChange = callback;
+  }
+
+  registerSelectingCallback(callback: (status: boolean) => void) {
+    this.onSelectChange = callback;
+  }
+
+
+
+  destroyMouseHandlers() {
+    this.canvas.removeEventListener("pointerdown", this.pointDownHandler);
+    window.removeEventListener("pointerup", this.pointUpHandler);
+    window.removeEventListener("pointermove", this.pointMoveHandler);
+    this.canvas.removeEventListener("wheel", this.wheelHandler, {
+      passive: false,
+    } as AddEventListenerOptions);
+    document.removeEventListener("wheel", this.preventBrowserZoom, {
+      passive: false,
+    } as AddEventListenerOptions);
+   
+    window.removeEventListener("keydown", this.keyDownHandler);
+  }
   updateCanvasRect = () => {
     const newRect = this.canvas.getBoundingClientRect();
 
@@ -249,6 +359,18 @@ export class Game {
   }
 
 
+  highDPI(dpr: number) {
+    // Get the canvas size on screen
+    const rect = this.canvas.getBoundingClientRect();
+
+    // Store the device pixel ratio
+    this.dpr = dpr;
+
+    this.canvas.width = rect.width * dpr;
+    this.canvas.height = rect.height * dpr;
+
+    this.updateCanvasRect();
+  }
 
   setTool(tool: Tool) {
 
