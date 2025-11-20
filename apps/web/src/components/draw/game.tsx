@@ -96,6 +96,8 @@ export class Game {
   private canvasBgColor: string;
   private canvasStrokeColor: string;
   private lastScale: number;
+  private canvasSelectorStroke: string;
+  private canvasSelectorStrokeWidth: number;
   private canvasStrokeWidth: number;
   private canvasFontType: string;
   private canvasFontColor: string;
@@ -127,6 +129,9 @@ export class Game {
     this.ctx = canvas.getContext('2d')!;
     this.dpr = window.devicePixelRatio || 1;
     this.clipboard = null;
+
+    this.canvasSelectorStroke = "#b15cff";
+    this.canvasSelectorStrokeWidth = 1.5;
 
     this.liveMouseX = 0;
     this.liveMouseY = 0;
@@ -434,24 +439,37 @@ export class Game {
           x: number;
           y: number;
         };
-        const coords: PencilCoord[] = shape.pencilCoords! ?? [];
+        const coords: PencilCoord[] = shape.pencilCoords;
         if (!coords || coords.length === 0) return;
 
 
 
+        
         if (coords && coords.length < 3) {
           // Not much points for quadratic curves
-          this.ctx.moveTo(coords[0].x, coords[0].y);
-          for (let i = 1; i < coords.length; i++) {
-            this.ctx.lineTo(coords[i].x, coords[i].y);
+          if (coords[0]) {
+            this.ctx.moveTo(coords[0].x, coords[0].y);
           }
+       
+          for (let i = 1; i < coords.length; i++) {
+            const pt = coords[i];
+            if (!pt) continue;
+
+            this.ctx.lineTo(pt.x, pt.y);
+          }
+
         } else {
 
-          this.ctx.moveTo(coords[0].x, coords[0].y);
+          if (coords[0]) {
+            this.ctx.moveTo(coords[0].x, coords[0].y);
+          }
 
           for (let i = 1; i < coords.length - 1; i++) {
             const currentPoint = coords[i];
             const nextPoint = coords[i + 1];
+
+            if (!currentPoint) continue;
+            if(!nextPoint) continue
             const endX = (currentPoint.x + nextPoint.x) / 2;
             const endY = (currentPoint.y + nextPoint.y) / 2;
 
@@ -465,7 +483,10 @@ export class Game {
 
           // Draw final segment
           const lastPoint = coords[coords.length - 1];
-          this.ctx.lineTo(lastPoint.x, lastPoint.y);
+          if (lastPoint) {
+
+            this.ctx.lineTo(lastPoint.x, lastPoint.y);
+          }
         }
 
         this.ctx.stroke();
@@ -601,13 +622,27 @@ export class Game {
       this.selectorShape(X, Y, W, H);
     } else if (shape.type === "pencil") {
       const len = shape.pencilCoords.length;
-      let lx = shape.pencilCoords[0].x;
-      let ly = shape.pencilCoords[0].y;
-      let hx = shape.pencilCoords[0].x;
-      let hy = shape.pencilCoords[0].y;
+      const first = shape.pencilCoords[0];
+
+
+      let lx = 0;
+      let ly = 0;
+      let hx = 0;
+      let hy = 0;
+      if (first) {
+         lx = first.x;
+         ly = first.y;
+         hx = first.x;
+         hy = first.y;
+      }
+
       for (let i = 0; i < len; i++) {
-        const x = shape.pencilCoords[i].x;
-        const y = shape.pencilCoords[i].y;
+        const pt = shape.pencilCoords[i];
+        if (!pt) continue;
+
+        const x = pt.x;
+        const y = pt.y;
+
         hx = Math.max(hx, x);
         hy = Math.max(hy, y);
         lx = Math.min(lx, x);
