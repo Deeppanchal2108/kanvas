@@ -1,4 +1,4 @@
-
+import { Tool } from "../canvas/canvas";
 export type Shape =
   | {
     type: "rect";
@@ -51,6 +51,8 @@ export type Shape =
 export class Game {
 
   private startX = 0;
+
+  
   private startY = 0;
 
   private clicked: boolean;
@@ -58,6 +60,8 @@ export class Game {
   socket: WebSocket | null;
   sharedKey: string;
   canvas: HTMLCanvasElement;
+
+  isWriting: boolean;
 
   // canvas can`t draw anythign by itself so this is like engine which provides methods 
   private ctx: CanvasRenderingContext2D;
@@ -75,20 +79,37 @@ export class Game {
   private panY: number;
   private scale: number;
 
+  private clipboard: Shape | null;
 
+  private savePanTimeout: number | undefined;
+
+  private saveScaleTimeout: number | undefined;
   existingShape: Shape[] = [];
+  onToolChange: ((tool: Tool) => void) | null = null;
+  onPanChange: ((status: boolean) => void) | null = null;
 
 
   private isSelecting: boolean;
   private selectedShape: Shape | null;
   private canvasBgColor: string;
   private canvasStrokeColor: string;
+  private lastScale: number;
   private canvasStrokeWidth: number;
   private canvasFontType: string;
   private canvasFontColor: string;
+  private selectedTool = "grab";
   private isDrawing: boolean;
   private pencilCoords: Array<{ x: number, y: number }> = [];
 
+  private liveMouseX;
+  private liveMouseY;
+
+  private canvasPreviewStrokeColor: string;
+  private canvasPreviewStrokeWidth: number;
+
+
+
+  private lastSavedPan: { x: number; y: number } = { x: 0, y: 0 };
   constructor(roomId: string,
     socket: WebSocket | null,
     sharedKey: string,
@@ -100,6 +121,11 @@ export class Game {
 
     this.ctx = canvas.getContext('2d')!;
     this.dpr = window.devicePixelRatio || 1;
+    this.clipboard = null;
+
+    this.liveMouseX = 0;
+    this.liveMouseY = 0;
+    this.isWriting = false;
 
     this.existingShape = []
     this.panX = 0;
@@ -115,14 +141,47 @@ export class Game {
 
     this.isSelecting = false;
 
+    this.canvasPreviewStrokeColor = "white";
+    this.canvasPreviewStrokeWidth = 3;
     this.canvasBgColor = "#121212";
     this.canvasStrokeColor = "white";
     this.canvasStrokeWidth = 3;
     this.canvasFontType = `20px "Finger Paint"`;
     this.canvasFontColor = "white";
+
+
+
+    this.lastScale = this.scale = Number(localStorage.getItem("scale")) || 1;
+    this.lastSavedPan.x = this.panX = Number(localStorage.getItem("px")) || 0;
+    this.lastSavedPan.y = this.panY = Number(localStorage.getItem("py")) || 0;
   }
 
 
+
+  savePanCoords = () => {
+    if (this.panX !== this.lastSavedPan.x || this.panY !== this.lastSavedPan.y) {
+      
+      clearTimeout(this.savePanTimeout);
+      this.savePanTimeout = window.setTimeout(()=>{
+        localStorage.setItem("px", String(this.panX));
+        localStorage.setItem("py", String(this.panY));
+      }, 300)
+      this.lastSavedPan.x = this.panX;
+      this.lastSavedPan.y=this.panY
+    }
+  }
+
+  saveScale = () => {
+    if (this.scale !== this.lastScale) {
+      clearTimeout(this.saveScaleTimeout);
+      this.saveScaleTimeout = window.setTimeout(() => {
+        localStorage.setItem("scale", String(this.scale));
+
+      },300)
+
+      this.lastScale=this.scale
+    }
+  }
 
   updateCanvasRect = () => {
     const newRect = this.canvas.getBoundingClientRect();
@@ -190,6 +249,23 @@ export class Game {
   }
 
 
+
+  setTool(tool: Tool) {
+
+    this.selectedTool = tool;
+
+    // clear any other ongoing drawing
+    this.isDrawing = false;
+    this.clicked = false;
+    this.pencilCoords = [];
+    this.selectedShape = null;
+
+    // force canvas upadte
+    this.updateCanvasRect();
+
+    // clear and redraw canvas
+    this.render();
+  }
 
   draw(shape: Shape) {
     if (shape.type === 'rect') {
@@ -315,7 +391,6 @@ export class Game {
 
   }
 
-
   getCanvasCoordinates = (clientX: number, clientY: number) => {
 
     //where did the user clicked inside the visible screen 
@@ -324,7 +399,6 @@ export class Game {
       y: clientY - this.canvasRect.top
     }
   }
-
 
   selector = (shape: Shape) => {
     this.ctx.save();
@@ -427,7 +501,6 @@ export class Game {
     this.ctx.restore();
   };
 
-
    selectorShape = (X: number, Y: number, W: number, H: number) => {
     const P = 8 / this.scale; 
     const sqr = 8 / this.scale;
@@ -479,9 +552,6 @@ export class Game {
     this.ctx.stroke();
   };
 
-
-
-
   getActualCoord = (screenX: number, screenY: number) => {
 
     const canvasCoords = this.getCanvasCoordinates(screenX, screenY);
@@ -491,7 +561,6 @@ export class Game {
       y: (canvasCoords.y - this.panY) / this.scale,
     };
   }
-
 
   pointDownHandler = (e: PointerEvent) => {
 
@@ -503,6 +572,284 @@ export class Game {
     this.startY = wordCoordinates.y;
   }
 
+  drawPreview(
+    start: { x: number; y: number },
+    end: { x: number; y: number },
+  ) {
+    const width = end.x - start
+      .x;
+    const height = end.y - start.y;
+
+    if (this.selectedTool === "rect") {
+      this.ctx.beginPath();
+      this.ctx.roundRect(start.x, start.y, width, height, [25]);
+      this.ctx.stroke();
+    } else if (this.selectedTool === "elip") {
+      const centerX = (start.x + end.x) / 2;
+      const centerY = (start.y + end.y) / 2;
+      const radiusX = Math.abs(width / 2);
+      const radiusY = Math.abs(height / 2);
+      this.ctx.beginPath();
+      this.ctx.ellipse(
+        centerX,
+        centerY,
+        radiusX,
+        radiusY,
+        0,
+        0,
+        2 * Math.PI,
+      );
+      this.ctx.stroke();
+    } else if (this.selectedTool === "line") {
+      this.ctx.beginPath();
+      this.ctx.moveTo(start.x, start.y);
+      this.ctx.lineTo(end.x, end.y);
+      this.ctx.stroke();
+    }
+  }
+
+  pointMoveHandler = (e: PointerEvent) => {
+    const worldCoords = this.getActualCoord(e.clientX, e.clientY);
+    const screenCoords = this.getCanvasCoordinates(e.clientX, e.clientY);
+
+
+
+
+    if (false) {
+
+    } else {
+      // clears and redraws everything 
+      this.render()
+
+      this.ctx.save();
+      this.ctx.strokeStyle = this.canvasPreviewStrokeColor;
+      this.ctx.lineWidth = this.canvasPreviewStrokeWidth;
+      this.ctx.setTransform(
+        this.scale * this.dpr,
+        0,
+        0,
+        this.scale * this.dpr,
+        this.panX * this.dpr,
+        this.panY * this.dpr,
+      );
+      this.drawPreview(
+        { x: this.startX, y: this.startY },
+        { x: worldCoords.x, y: worldCoords.y },
+      );
+      this.ctx.restore();
+    }
+  }
+
+
+  pointUpHandler = (e: PointerEvent) => {
+    if (!this.clicked) return;
+    this.clicked = false;
+
+
+    const worldCoords = this.getActualCoord(e.clientX, e.clientY);
+    const width = worldCoords.x - this.startX;
+    const height = worldCoords.y - this.startY;
+    this.liveMouseX = worldCoords.x;
+    this.liveMouseY = worldCoords.y;
+
+
+    let shape: Shape | null = null;;
+
+
+    if (this.selectedTool === 'rect') {
+      
+      // now checks if its actually exists
+
+      if (Math.abs(width) > 1 && Math.abs(height) > 1) {
+        shape = {
+          type: "rect",
+          x: Math.min(this.startX, worldCoords.x),
+          y: Math.min(this.startY, worldCoords.y),
+          width: Math.abs(width),
+          height: Math.abs(height),
+        }
+      }
+
+
+      if (shape) {
+        this.socket?.send(
+          JSON.stringify({
+            type: "chat_insert",
+            message: JSON.stringify(shape),
+            roomId: this.roomId,
+          })
+        )
+        this.setTool("cursor");
+        if (this.onToolChange) {
+          this.onToolChange("cursor");
+        }
+      }
+
+      if (this.onPanChange) {
+        this.onPanChange(false);
+      }
+      
+    }
+  }
+
+  keyDownHandler = (e: KeyboardEvent) => {
+    if (!this.isWriting) {
+      if (e.key === "1") {
+        this.setTool("grab");
+        if (this.onToolChange) {
+          this.onToolChange("grab");
+        }
+      } else if (e.key === "2") {
+        this.setTool("cursor");
+        if (this.onToolChange) {
+          this.onToolChange("cursor");
+        }
+      } else if (e.key === "3") {
+        this.setTool("rect");
+        if (this.onToolChange) {
+          this.onToolChange("rect");
+        }
+      } else if (e.key === "4") {
+        this.setTool("elip");
+        if (this.onToolChange) {
+          this.onToolChange("elip");
+        }
+      } else if (e.key === "5") {
+        this.setTool("line");
+        if (this.onToolChange) {
+          this.onToolChange("line");
+        }
+      } else if (e.key === "6") {
+        this.setTool("pencil");
+        if (this.onToolChange) {
+          this.onToolChange("pencil");
+        }
+      } else if (e.key === "7") {
+        this.setTool("text");
+        if (this.onToolChange) {
+          this.onToolChange("text");
+        }
+      } else if (e.key === "Delete" && this.selectedShape) {
+       
+        this.existingShape = this.existingShape.filter(
+          (x) => x.id !== this.selectedShape?.id,
+        );
+        const shapeId = this.selectedShape.id;
+        this.selectedShape = null;
+        this.render();
+        this.socket?.send(
+          JSON.stringify({
+            type: "chat_delete",
+            roomId: this.roomId,
+            chatId: shapeId,
+          }),
+        );
+      } else if (
+        e.ctrlKey &&
+        (e.key === "c" || e.key === "C") &&
+        this.selectedShape
+      ) {
+        const data = this.selectedShape;
+        const type = data.type;
+        if (type === "rect") {
+          this.clipboard = {
+            type: type,
+            x: this.liveMouseX,
+            y: this.liveMouseY,
+            width: data.width,
+            height: data.height,
+          };
+        } else if (type === "elip") {
+          this.clipboard = {
+            type: type,
+            centerX: this.liveMouseX,
+            centerY: this.liveMouseY,
+            radiusX: data.radiusX,
+            radiusY: data.radiusY,
+          };
+        } else if (type === "line") {
+          const w = data.endX - data.startX;
+          const h = data.endY - data.startY;
+          this.clipboard = {
+            type: type,
+            startX: this.liveMouseX,
+            startY: this.liveMouseY,
+            endX: this.liveMouseX + w,
+            endY: this.liveMouseY + h,
+          };
+        } else if (type === "text") {
+          this.clipboard = {
+            type: type,
+            x: this.liveMouseX,
+            y: this.liveMouseY,
+            content: data.content,
+            width: data.width,
+            nol: data.nol,
+          };
+        }
+      } else if (
+        e.ctrlKey &&
+        (e.key === "v" || e.key === "V") &&
+        this.clipboard
+      ) {
+        const data = this.clipboard;
+        const type = data.type;
+        if (type === "rect") {
+          this.clipboard = {
+            type: type,
+            x: this.liveMouseX,
+            y: this.liveMouseY,
+            width: data.width,
+            height: data.height,
+          };
+        } else if (type === "elip") {
+          this.clipboard = {
+            type: type,
+            centerX: this.liveMouseX,
+            centerY: this.liveMouseY,
+            radiusX: data.radiusX,
+            radiusY: data.radiusY,
+          };
+        } else if (type === "line") {
+          const w = data.endX - data.startX;
+          const h = data.endY - data.startY;
+          this.clipboard = {
+            type: type,
+            startX: this.liveMouseX,
+            startY: this.liveMouseY,
+            endX: this.liveMouseX + w,
+            endY: this.liveMouseY + h,
+          };
+        } else if (type === "text") {
+          this.clipboard = {
+            type: type,
+            x: this.liveMouseX,
+            y: this.liveMouseY,
+            content: data.content,
+            width: data.width,
+            nol: data.nol,
+          };
+        }
+
+        const payload = this.clipboard;
+        this.clipboard = null;
+        this.selectedShape = null;
+
+        this.socket?.send(
+          JSON.stringify({
+            type: "chat_insert",
+            message: JSON.stringify(payload),
+            roomId: this.roomId,
+          }),
+        );
+      }
+    }
+  };
 
 
 }
+
+
+
+
+
