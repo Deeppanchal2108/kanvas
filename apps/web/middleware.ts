@@ -30,7 +30,7 @@ export default async function middleware(req:NextRequest) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
-        const wsUrl = `${`http://localhost:8000`}?token=${token}`;
+        const wsUrl = `${`http://localhost:8080`}?token=${token}`;
         return NextResponse.json({ wsUrl });
     }
 

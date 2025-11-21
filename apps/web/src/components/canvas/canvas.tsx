@@ -7,6 +7,7 @@ interface Props{
     sharedKey: string
 }
 import { Game } from '../draw/game'
+import Tools from './tools'
 
 export type Tool ="rect"| "elip"|"pencil"|"text"|"line"|"grab"|"cursor"
 
@@ -90,6 +91,16 @@ function Canvas({ socket, roomId, sharedKey }: Props) {
               className='absolute top-0 left-0 w-full h-full z-0 overflow-hidden touch-none select-none'
           ></canvas>
       
+          <div
+              className={`absolute left-1/2 transform -translate-x-1/2 z-10 ${panning ? "pointer-events-none" : "pointer-events-auto"} select-none`}
+          >
+              <Tools
+                  selectedTool={selectedTool}
+                  setSelectedTool={handleToolChange}
+                 themeState={{ value: "b" }}
+                  setGameTool={handleGameToolChange}
+              />
+          </div>
     </div>
   )
 }

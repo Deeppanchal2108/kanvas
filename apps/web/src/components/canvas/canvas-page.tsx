@@ -14,7 +14,7 @@ function CanvasPage({ roomId, publicKey }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(true);
   const [isAuthorized, setIsAuthorized] = useState<boolean>(true);
-  const router = useRouter();
+  // const router = useRouter();
 
 
   useEffect(() => {

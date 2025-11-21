@@ -27,7 +27,7 @@ function Tools({
                     setSelectedTool("rect");
                     setGameTool("rect");
                 }}
-                className="text-[#27272a]"
+                className="text-white"
             >
                 <RectangleHorizontal
                     width={15}

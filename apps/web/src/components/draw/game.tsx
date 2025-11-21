@@ -97,6 +97,8 @@ export class Game {
   private canvasStrokeColor: string;
   private lastScale: number;
   private canvasSelectorStroke: string;
+
+  private detectedShape: Shape | null;
   private canvasSelectorStrokeWidth: number;
   private canvasStrokeWidth: number;
   private canvasFontType: string;
@@ -129,6 +131,8 @@ export class Game {
     this.ctx = canvas.getContext('2d')!;
     this.dpr = window.devicePixelRatio || 1;
     this.clipboard = null;
+
+    this.detectedShape = null;
 
     this.canvasSelectorStroke = "#b15cff";
     this.canvasSelectorStrokeWidth = 1.5;
@@ -164,6 +168,12 @@ export class Game {
     this.lastScale = this.scale = Number(localStorage.getItem("scale")) || 1;
     this.lastSavedPan.x = this.panX = Number(localStorage.getItem("px")) || 0;
     this.lastSavedPan.y = this.panY = Number(localStorage.getItem("py")) || 0;
+
+
+    this.initialize();
+    this.initHandlers();
+    this.initMouseHandlers();
+    this.initZoomHandlers();
   }
 
 
@@ -214,6 +224,61 @@ export class Game {
 
   }
 
+  initHandlers() {
+    if (this.socket) {
+      this.socket.onmessage = (e) => {
+        const msg = JSON.parse(e.data);
+        if (msg.type === "self") {
+          const chatid = msg.chatId;
+          this.panX = Number(localStorage.getItem("px")) || 0;
+          this.panY = Number(localStorage.getItem("py")) || 0;
+          this.scale = Number(localStorage.getItem("scale")) || 1;
+          const parsedShape: Shape = JSON.parse(msg.message);
+          const newShape: Shape = { ...parsedShape, id: chatid };
+          this.detectedShape = newShape;
+          this.selectedShape = newShape;
+          this.isSelecting = true;
+          this.existingShape.push(newShape);
+          this.render();
+        } else if (msg.type === "chat_insert") {
+          
+          const chatid = msg.chatId;
+          this.panX = Number(localStorage.getItem("px")) || 0;
+          this.panY = Number(localStorage.getItem("py")) || 0;
+          this.scale = Number(localStorage.getItem("scale")) || 1;
+        
+          const parsedShape: Shape = JSON.parse(msg.message);
+          const newShape: Shape = { ...parsedShape, id: chatid };
+
+          this.existingShape.push(newShape);
+         
+          this.render();
+        }else if ( msg.type==='chat_update'){
+          this.panX = Number(localStorage.getItem("px")) || 0;
+          this.panY = Number(localStorage.getItem("py")) || 0;
+          this.scale = Number(localStorage.getItem("scale")) || 1;
+          const newShape: Shape = JSON.parse(msg.message);
+          const chatId = msg.chatId;
+          const finalShape = { ...newShape, id: chatId };
+
+          this.existingShape = this.existingShape.filter(
+            (shape) => shape.id !== chatId,
+          );
+          this.existingShape.push(finalShape);
+
+          this.render();
+
+        } else if (msg.type === 'chat_delete') {
+          const chatId = msg.chatId;
+          this.existingShape = this.existingShape.filter(
+            (shape) => shape.id !== chatId,
+          );
+          this.render();
+        }
+      }
+    }
+  
+}
 
   initMouseHandlers() {
     this.canvas.addEventListener("pointerdown", this.pointDownHandler)
