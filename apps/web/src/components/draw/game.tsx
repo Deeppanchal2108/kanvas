@@ -113,9 +113,15 @@ export class Game {
   private minScale: number = 0.3;
   private maxScale: number = 10;
 
+
+  
   private canvasPreviewStrokeColor: string;
   private canvasPreviewStrokeWidth: number;
 
+  private lastMouseX = 0;
+  private lastMouseY = 0;
+  private lastMouseShapeX=0;
+  private lastMouseShapeY = 0;
 
 
   private lastSavedPan: { x: number; y: number } = { x: 0, y: 0 };
@@ -792,6 +798,26 @@ export class Game {
     const wordCoordinates = this.getActualCoord(e.clientX, e.clientY);
     this.startX = wordCoordinates.x;
     this.startY = wordCoordinates.y;
+
+    // if (this.selectedTool === "cursor") { 
+
+    //   const shapeOnClick = this.
+    // }
+
+
+
+    if (this.selectedTool === "grab") {
+
+      const canvasCoords = this.getCanvasCoordinates(e.clientX, e.clientY);
+      this.lastMouseX = canvasCoords.x;
+      this.lastMouseX = canvasCoords.y;
+
+    }
+    
+    if (this.selectedTool === 'pencil') {
+      this.isDrawing = true;
+      this.pencilCoords = [{ x: wordCoordinates.x, y: wordCoordinates.y }];
+    }
   }
 
   drawPreview(
@@ -837,10 +863,24 @@ export class Game {
 
 
 
-    if (false) {
+    if (this.selectedTool === "cursor" &&
+      this.isSelecting &&
+      this.selectedShape) {
+      
 
+    } else if (this.selectedTool === 'grab') {
+      const deltaX = screenCoords.x - this.lastMouseX;
+      const deltaY = screenCoords.y - this.lastMouseY;
+
+      this.panX += deltaX;
+      this.panY += deltaY;
+
+      this.lastMouseX = screenCoords.x;
+      this.lastMouseY = screenCoords.y;
+
+      this.render();
     } else {
-      // clears and redraws everything 
+     
       this.render()
 
       this.ctx.save();
@@ -897,11 +937,29 @@ export class Game {
           type: "elip",
           centerX: (this.startX + worldCoords.x) / 2,
           centerY: (this.startY + worldCoords.y) / 2,
-          radiusX: Math.abs(width /  2),
-          radiusY: Math.abs(height/2),
+          radiusX: Math.abs(width / 2),
+          radiusY: Math.abs(height / 2),
         }
       }
-     }
+    }
+    else if (this.selectedTool === 'line') {
+
+      const distance = Math.sqrt(width * width + height * height);
+      if (distance> 1) {
+        shape = {
+          type: "line",
+          startX: this.startX,
+          startY: this.startY,
+          endX: worldCoords.x,
+          endY : worldCoords.y
+        }
+      }
+    }
+    else if (this.selectedTool === "grab") {
+      this.savePanCoords();
+      this.saveScale();
+    }
+
 
 
 

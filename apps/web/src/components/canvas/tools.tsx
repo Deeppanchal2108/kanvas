@@ -1,6 +1,6 @@
 import React from "react";
 import { Tool } from "./canvas";
-import { Circle, RectangleHorizontal } from "lucide-react";
+import { Circle, Grab, PenLine, RectangleHorizontal } from "lucide-react";
 import { Button } from "../ui/button";
 
 function Tools({
@@ -50,6 +50,37 @@ function Tools({
                     strokeWidth={themeState.value === "w" ? 1.7 : 2}
                 />
             </Button>
+            <Button
+                variant="ghost"
+                onClick={() => {
+                    setSelectedTool("line");
+                    setGameTool("line");
+                }}
+                className="text-white"
+            >
+                <PenLine
+                    width={15}
+                    height={15}
+                    strokeWidth={themeState.value === "w" ? 1.7 : 2}
+                />
+            </Button>
+
+            
+            <Button
+                variant="ghost"
+                onClick={() => {
+                    setSelectedTool("grab");
+                    setGameTool("grab");
+                }}
+                className="text-white"
+            >
+                <Grab
+                    width={15}
+                    height={15}
+                    strokeWidth={themeState.value === "w" ? 1.7 : 2}
+                />
+            </Button>
+
         </div>
     );
 }
