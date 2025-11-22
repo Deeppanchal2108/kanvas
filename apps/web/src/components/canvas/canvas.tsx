@@ -84,11 +84,11 @@ function Canvas({ socket, roomId, sharedKey }: Props) {
     },[roomId, socket, sharedKey, bgCanvasRef])
     
   return (
-    <div>
+    <div >
 
           <canvas
               ref={bgCanvasRef}
-              className='absolute top-0 left-0 w-full h-full z-0 overflow-hidden touch-none select-none'
+              className='absolute top-0 bg-gray-600 left-0 w-full h-full z-0 overflow-hidden touch-none select-none'
           ></canvas>
       
           <div

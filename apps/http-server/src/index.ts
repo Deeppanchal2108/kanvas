@@ -15,8 +15,8 @@ app.use(express.json());
 app.use(helmet());
 
 
-function generateRandomSecureString(lenght: number):string {
-    const array = new Uint8Array(lenght);
+function generateRandomSecureString(length: number):string {
+    const array = new Uint8Array(length);
     crypto.getRandomValues(array);
     return Array.from(array, (byte) => byte.toString(36))
         .join("")
@@ -26,8 +26,11 @@ function generateRandomSecureString(lenght: number):string {
 interface AuthRequest extends Request {
     userId?: string;
 }
+app.get("/", (req, res) => {
+    res.send("Hello World!");
+});
 
-app.post('api/auth/signup', async (req, res) => {
+app.post('/api/auth/signup', async (req, res) => {
 
     const result = UserSchema.safeParse(req.body);
     if (!result.success) {
@@ -71,7 +74,7 @@ app.post('api/auth/signup', async (req, res) => {
 
 })
 
-app.post('api/auth/login', async (req, res) => {
+app.post('/api/auth/login', async (req, res) => {
 
 
     const result = SignInSchema.safeParse(req.body);
@@ -112,7 +115,7 @@ app.post('api/auth/login', async (req, res) => {
 })
 
 
-app.post("api/user/room", middleware,async (req, res) => {
+app.post("/api/user/room", middleware,async (req, res) => {
     const authreq = req as AuthRequest;
     const result = CreateRoomSchema.safeParse(req.body);
     if (!result.success) {
@@ -134,6 +137,7 @@ app.post("api/user/room", middleware,async (req, res) => {
         return res.status(200).json({ message: "Room created successfully" })
     }
     catch (error) {
+        console.log(error)
         return res.status(500).json({ message: "Internal server error" })
     }
 
@@ -141,7 +145,7 @@ app.post("api/user/room", middleware,async (req, res) => {
 })
 
 
-app.get("api/user/chat:roomId", middleware, async (req, res) => {
+app.get("/api/user/chat:roomId", middleware, async (req, res) => {
     const  roomId  = Number(req.params.roomId);
 
     const authreq = req as AuthRequest;
@@ -192,7 +196,7 @@ app.get("api/user/chat:roomId", middleware, async (req, res) => {
 })
 
 
-app.get("api/user/rooms", middleware, async (req, res) => {
+app.get("/api/user/rooms", middleware, async (req, res) => {
     const authreq = req as AuthRequest
     const userId = authreq.userId
     try {
