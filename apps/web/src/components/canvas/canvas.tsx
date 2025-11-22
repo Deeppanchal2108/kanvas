@@ -18,12 +18,30 @@ function Canvas({ socket, roomId, sharedKey }: Props) {
     const [selectedTool, setSelectedTool] = useState<Tool>("cursor")
     
 
+    const [panningStatus, setPanningStatus] = useState<boolean>(false);
     //for the user to grab
     const [panning, setPanning] = useState<boolean>(false);
 
     const [selectedShape, setSelectedShape] = useState<boolean>(false)
 
     const [game, setGame] = useState<Game>();
+
+
+
+
+
+    const getCursorClass = (tool: Tool) => {
+        switch (tool) {
+            case "grab":
+                if (panningStatus) return "cursor-grabbing";
+                return "cursor-grab";
+            case "cursor":
+                if (selectedShape) return "cursor-move";
+                return "cursor-default";
+            default:
+                return "cursor-crosshair";
+        }
+    };
 
     const handleToolChange = (tool: Tool) => {
         setSelectedTool(tool);
@@ -84,7 +102,9 @@ function Canvas({ socket, roomId, sharedKey }: Props) {
     },[roomId, socket, sharedKey, bgCanvasRef])
     
   return (
-    <div >
+      <div
+          className={`relative h-screen w-screen overflow-hidden ${getCursorClass(selectedTool)}`
+} >
 
           <canvas
               ref={bgCanvasRef}

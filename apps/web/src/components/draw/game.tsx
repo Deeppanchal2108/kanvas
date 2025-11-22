@@ -891,6 +891,18 @@ export class Game {
           height: Math.abs(height),
         }
       }
+    } else if (this.selectedTool === 'elip') {
+      if (Math.abs(width) > 1 && Math.abs(height) > 1) {
+        shape = {
+          type: "elip",
+          centerX: (this.startX + worldCoords.x) / 2,
+          centerY: (this.startY + worldCoords.y) / 2,
+          radiusX: Math.abs(width /  2),
+          radiusY: Math.abs(height/2),
+        }
+      }
+     }
+
 
 
       if (shape) {
@@ -901,6 +913,7 @@ export class Game {
             roomId: this.roomId,
           })
         )
+        console.log("sent rect shape")
         this.setTool("cursor");
         if (this.onToolChange) {
           this.onToolChange("cursor");
@@ -911,7 +924,7 @@ export class Game {
         this.onPanChange(false);
       }
       
-    }
+    
   }
 
   keyDownHandler = (e: KeyboardEvent) => {

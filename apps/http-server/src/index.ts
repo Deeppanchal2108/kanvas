@@ -7,12 +7,14 @@ import bcrypt from "bcrypt"
 import { Request } from 'express';
 import { prisma } from '@repo/db/client';
 import { UserSchema, SignInSchema, CreateRoomSchema } from '@repo/common/types';
+import cors from 'cors'
 
 
 const JWT_SECRET = "jwt_secret_hardcoded";
 const app = express();
 app.use(express.json());
 app.use(helmet());
+app.use(cors({}));
 
 
 function generateRandomSecureString(length: number):string {
@@ -145,7 +147,9 @@ app.post("/api/user/room", middleware,async (req, res) => {
 })
 
 
-app.get("/api/user/chat:roomId", middleware, async (req, res) => {
+app.get("/api/user/chat/:roomId", middleware, async (req, res) => {
+
+    console.log("in chat api",req.params.roomId, req.query.sharedKey)
     const  roomId  = Number(req.params.roomId);
 
     const authreq = req as AuthRequest;
@@ -191,6 +195,7 @@ app.get("/api/user/chat:roomId", middleware, async (req, res) => {
         }
         
     } catch (error) {
+        console.log("in chat error ",error)
         res.status(500).json({ message: "Internal Server Error!" });
     }
 })

@@ -1,6 +1,6 @@
 import React from "react";
 import { Tool } from "./canvas";
-import { RectangleHorizontal } from "lucide-react";
+import { Circle, RectangleHorizontal } from "lucide-react";
 import { Button } from "../ui/button";
 
 function Tools({
@@ -30,6 +30,21 @@ function Tools({
                 className="text-white"
             >
                 <RectangleHorizontal
+                    width={15}
+                    height={15}
+                    strokeWidth={themeState.value === "w" ? 1.7 : 2}
+                />
+            </Button>
+
+            <Button
+                variant="ghost"
+                onClick={() => {
+                    setSelectedTool("elip");
+                    setGameTool("elip");
+                }}
+                className="text-white"
+            >
+                <Circle
                     width={15}
                     height={15}
                     strokeWidth={themeState.value === "w" ? 1.7 : 2}
