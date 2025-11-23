@@ -1,6 +1,6 @@
 import React from "react";
 import { Tool } from "./canvas";
-import { Circle, Grab, PenLine, RectangleHorizontal } from "lucide-react";
+import { Circle, Grab, PenLine, RectangleHorizontal, TextCursor } from "lucide-react";
 import { Button } from "../ui/button";
 
 function Tools({
@@ -80,6 +80,22 @@ function Tools({
                     strokeWidth={themeState.value === "w" ? 1.7 : 2}
                 />
             </Button>
+
+            <Button
+                variant="ghost"
+                onClick={() => {
+                    setSelectedTool("cursor");
+                    setGameTool("cursor");
+                }}
+                className="text-white"
+            >
+                <TextCursor
+                    width={15}
+                    height={15}
+                    strokeWidth={themeState.value === "w" ? 1.7 : 2}
+                />
+            </Button>
+
 
         </div>
     );

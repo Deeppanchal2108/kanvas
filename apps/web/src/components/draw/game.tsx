@@ -799,10 +799,26 @@ export class Game {
     this.startX = wordCoordinates.x;
     this.startY = wordCoordinates.y;
 
-    // if (this.selectedTool === "cursor") { 
+    if (this.selectedTool === "cursor") { 
 
-    //   const shapeOnClick = this.
-    // }
+      const shapeOnClick = this.currentElement(wordCoordinates.x, wordCoordinates.y);
+      if (shapeOnClick) { 
+        this.detectedShape = shapeOnClick;
+        this.selectedShape = shapeOnClick;
+        this.isSelecting = true;
+        const screenCoords = this.getCanvasCoordinates(e.clientX, e.clientY);
+        this.lastMouseShapeX = screenCoords.x;
+        this.lastMouseShapeY = screenCoords.y;
+      } else {
+        this.detectedShape = null;
+        this.selectedShape = null;
+        this.isSelecting = false;
+
+      }
+
+
+      this.render();
+    }
 
 
 
@@ -820,6 +836,118 @@ export class Game {
     }
   }
 
+
+  currentElement(x: number, y: number){ 
+
+
+    for (let i = this.existingShape.length - 1; i >= 0; i--) { 
+      const shape = this.existingShape[i];
+      if (!shape) continue;
+      if (this.validate(shape, x, y)){
+        return shape;
+      }
+    }
+    return null;
+
+
+  }
+
+  validate(shape: Shape, x: number, y: number) { 
+    if (shape.type === 'rect') {
+
+      const x1 = shape.x;
+      const y1 = shape.y;
+      const x2 = shape.x + shape.width;
+      const y2 = shape.y + shape.height;
+
+
+
+      //   (x1, y1)----------- (x2, y1)
+      //     |                      |
+      //     |                      |
+      //     (x1, y2)----------- (x2, y2)
+      
+      const tolerance = 10 / this.scale;
+      // tolerance ratio changes with scale
+
+      const onLeft =
+        y >= y1 && y <= y2 &&
+        Math.abs(x - x1) <= tolerance;
+      const onRight = y >= y1 && y <= y2 && Math.abs(x - x2) <= tolerance;
+      const onTop = x >= x1 && x <= x2 && Math.abs(y - y1) <= tolerance;
+      const onBottom = x >= x1 && x <= x2 && Math.abs(y - y2) <= tolerance;
+
+      return onLeft || onRight || onTop || onBottom;
+    }
+    else if (shape.type === 'elip') {
+      const centerX = shape.centerX;
+      const centerY = shape.centerY;
+      const radiusX = shape.radiusX;
+      const radiusY = shape.radiusY;
+
+
+      const p = ((x - centerX) * (x - centerX)) / (radiusX * radiusX) + ((y - centerY) * (y - centerY)) / (radiusY * radiusY);
+      // if p is approximately 1 then its on the border of ellipse
+      const tolerance=0.1/this.scale
+
+      return Math.abs(p - 1) <= tolerance;
+      
+    } else if (shape.type === 'line') {
+     
+    return this.lineValidate( x, y, shape.startX, shape.startY, shape.endX, shape.endY);
+    } else if (shape.type === 'pencil') {
+      //loop through all and call line validate for each alernate point
+      const len = shape.pencilCoords.length;
+
+      for (let i = 1; i < len; i++) {
+        const prev = shape.pencilCoords[i - 1];
+        const curr = shape.pencilCoords[i];
+        if (!prev || !curr) continue;
+        const xi = prev.x;
+        const yi = prev.y;
+        const xf = curr.x;
+        const yf = curr.y;
+        if (this.lineValidate(x, y, xi, yi, xf, yf)) {
+          return true;
+        }
+      }
+      return false;
+    }
+    else {
+      return false;
+    }
+
+
+  }
+
+
+  lineValidate(px: number, py: number, x1: number, y1: number, x2: number, y2: number) { 
+
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+
+    const length = Math.hypot(dx, dy);
+    //means line is a dot can`t select 
+    if (length === 0) return false;
+
+
+
+
+    const cross = dy * (px - x1) - dx * (py - y1);
+    const distToLine = Math.abs(cross) / length;
+
+
+    const tolerance = 10 / this.scale;
+    if (distToLine > tolerance) return false;
+
+    const withinX =
+      px >= Math.min(x1, x2) - tolerance && px <= Math.max(x1, x2) + tolerance;
+    const withinY =
+      py >= Math.min(y1, y2) - tolerance && py <= Math.max(y1, y2) + tolerance;
+    
+    return withinX && withinY;
+
+  }
   drawPreview(
     start: { x: number; y: number },
     end: { x: number; y: number },
