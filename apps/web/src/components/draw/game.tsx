@@ -114,6 +114,7 @@ export class Game {
   private maxScale: number = 10;
 
 
+  private isDark: boolean;
 
   private canvasPreviewStrokeColor: string;
   private canvasPreviewStrokeWidth: number;
@@ -140,7 +141,7 @@ export class Game {
 
     this.detectedShape = null;
 
-    this.canvasSelectorStroke = "text-primary";
+    this.canvasSelectorStroke = "oklch(0.7162 0.1597 290.3962)";
     this.canvasSelectorStrokeWidth = 1.5;
 
     this.liveMouseX = 0;
@@ -161,13 +162,33 @@ export class Game {
 
     this.isSelecting = false;
 
-    this.canvasPreviewStrokeColor = "text-primary";
-    this.canvasPreviewStrokeWidth = 3;
-    this.canvasBgColor = "text-background";
-    this.canvasStrokeColor = "text-foreground";
-    this.canvasStrokeWidth = 5;
-    this.canvasFontType = `20px "Finger Paint"`;
-    this.canvasFontColor = "text-foreground";
+
+    this.isDark = document.documentElement.classList.contains("dark");
+
+    if (this.isDark) {
+      
+      this.canvasPreviewStrokeColor = "oklch(0.7162 0.1597 290.3962)"; // --primary
+      this.canvasPreviewStrokeWidth = 3;
+
+      this.canvasBgColor = "oklch(0.1743 0.0227 283.7998)"; // --background
+      this.canvasStrokeColor = "oklch(0.9185 0.0257 285.8834)"; // --foreground
+      this.canvasStrokeWidth = 5;
+
+      this.canvasFontType = `20px "Finger Paint"`;
+      this.canvasFontColor = "oklch(0.9185 0.0257 285.8834)"; // --foreground
+    } else {
+    
+      this.canvasPreviewStrokeColor = "oklch(0.5417 0.1790 288.0332)"; // --primary
+      this.canvasPreviewStrokeWidth = 3;
+
+      this.canvasBgColor = "oklch(0.9730 0.0133 286.1503)"; // --background
+      this.canvasStrokeColor = "oklch(0.1743 0.0227 283.7998)"; // --primary foreground
+      this.canvasStrokeWidth = 5;
+
+      this.canvasFontType = `20px "Finger Paint"`;
+      this.canvasFontColor = "oklch(0.1743 0.0227 283.7998)"; // -- primary foreground
+    }
+
 
     this.lastScale = this.scale = Number(localStorage.getItem("scale")) || 1;
     this.lastSavedPan.x = this.panX = Number(localStorage.getItem("px")) || 0;

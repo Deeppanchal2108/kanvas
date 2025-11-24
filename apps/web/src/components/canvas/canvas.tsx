@@ -7,7 +7,7 @@ interface Props {
     sharedKey: string
 }
 import { Game } from '../draw/game'
-import { ModeToggle } from '../theme-btn'
+// import { ModeToggle } from '../theme-btn'
 import Tools from './tools'
 
 export type Tool = "rect" | "elip" | "pencil" | "text" | "line" | "grab" | "cursor"
@@ -123,7 +123,6 @@ function Canvas({ socket, roomId, sharedKey }: Props) {
                 />
                 
             </div>
-            <ModeToggle />
         </div>
     )
 }
