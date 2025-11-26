@@ -32,6 +32,7 @@ app.get("/", (req, res) => {
     res.send("Hello World!");
 });
 
+//signup route
 app.post('/api/auth/signup', async (req, res) => {
 
     const result = UserSchema.safeParse(req.body);
@@ -76,6 +77,7 @@ app.post('/api/auth/signup', async (req, res) => {
 
 })
 
+//login route
 app.post('/api/auth/login', async (req, res) => {
 
 
@@ -117,6 +119,7 @@ app.post('/api/auth/login', async (req, res) => {
 })
 
 
+//create room route
 app.post("/api/user/room", middleware,async (req, res) => {
     const authreq = req as AuthRequest;
     const result = CreateRoomSchema.safeParse(req.body);
@@ -146,7 +149,7 @@ app.post("/api/user/room", middleware,async (req, res) => {
 
 })
 
-
+// get chat messages of a room
 app.get("/api/user/chat/:roomId", middleware, async (req, res) => {
 
     console.log("in chat api",req.params.roomId, req.query.sharedKey)
@@ -200,7 +203,7 @@ app.get("/api/user/chat/:roomId", middleware, async (req, res) => {
     }
 })
 
-
+// get rooms of user
 app.get("/api/user/rooms", middleware, async (req, res) => {
     const authreq = req as AuthRequest
     const userId = authreq.userId
@@ -234,6 +237,63 @@ app.get("/api/user/rooms", middleware, async (req, res) => {
     
 })
 
+//change visibility
+app.get("/api/user/room/:roomId/toggle-visibility", middleware, async (req, res) => {
+    const authreq = req as AuthRequest;
+    const userId = authreq.userId!;
+    const roomId = Number(req.params.roomId);
+    try {
+        const room = await prisma.room.findUnique({
+            where: {
+                id: roomId,
+              
+            }
+
+        });
+        if (!room) {
+            return res.status(404).json({ message: "Room not found" });
+        }
+        if (room.adminId !== userId) {
+            return res.status(403).json({ message: "You are not authorized to change the visibility of this room" });
+        }
+        const newVisibility = room.sharedType === "public" ? "private" : "public";
+        await prisma.room.update({
+            where: {
+                id: roomId
+            },
+            data: {
+                sharedType: newVisibility
+            }
+        });
+        return res.status(200).json({ message: "Visibility toggled successfully", sharedType: newVisibility });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ message: "Internal Server Error!" });
+    }
+});
+
+//get room info
+app.get('/api/user/room/:roomId', middleware, async (req, res) => {
+    const authreq = req as AuthRequest;
+    const userId = authreq.userId!;
+    const roomId = Number(req.params.roomId);
+    try {
+        const room = await prisma.room.findUnique({
+            where: {
+                id: roomId
+            }
+            
+        });
+        if (!room) {
+            return res.status(404).json({ message: "Room not found" });
+        }
+       
+        return res.status(200).json({ room });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ message: "Internal Server Error!" });
+    }
+});
 app.listen(3001, () => {
     console.log('HTTP server is running on http://localhost:3001');
 });

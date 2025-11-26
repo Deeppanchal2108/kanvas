@@ -6,6 +6,7 @@ import {
     Minus,
     RectangleHorizontal,
     MousePointer,
+    Share2,
     SquarePen
 } from "lucide-react";
 import { Button } from "../ui/button";
@@ -13,12 +14,12 @@ import { Button } from "../ui/button";
 function Tools({
     selectedTool,
     setSelectedTool,
-    
+
     setGameTool,
 }: {
     selectedTool: Tool;
     setSelectedTool: (s: Tool) => void;
-    
+
     setGameTool: (s: Tool) => void;
 }) {
     const select = (tool: Tool) => {
@@ -26,93 +27,117 @@ function Tools({
         setGameTool(tool);
     };
 
-   
-
     const baseBtn =
-        "h-10 w-10 flex items-center justify-center rounded-lg transition cursor-pointer rounded-full ";
+        "h-12 w-12  flex items-center  justify-center rounded-lg transition cursor-pointer rounded-full ";
 
     return (
         <div
-            className={`flex flex-row bg-secondary  h-12 w-[330px] rounded-[12px] mt-4 items-center justify-around cursor-pointer px-1`}
+            className={`flex flex-row bg-secondary  h-15 w-[398px] rounded-[12px] mt-4 items-center justify-around cursor-pointer px-1`}
         >
             <Button
                 variant="ghost"
-                className={`${baseBtn}  relative hover:!bg-primary/50 ${selectedTool === "rect" ? "bg-primary/50 " : ""
+                className={`${baseBtn} hover:!bg-primary/50 ${selectedTool === "rect" ? "bg-primary/50" : ""
                     }`}
                 onClick={() => select("rect")}
             >
-                <RectangleHorizontal
-                    width={16}
-                    height={16}
-                    strokeWidth={2}
-                />
-                <div className="absolute bottom-2 right-0 text-[10px] leading-none px-1 rounded  text-foreground ">
-                    1
+                <div className="relative">
+                    <RectangleHorizontal
+                        width={16}
+                        height={16}
+                        strokeWidth={2}
+                    />
+                    <div className="absolute top-3 left-3 text-[10px] leading-none px-1 rounded text-foreground">
+                        1
+                    </div>
                 </div>
-               
             </Button>
 
             <Button
                 variant="ghost"
-                className={`${baseBtn} relative hover:!bg-primary/50 ${selectedTool === "elip" ? "bg-primary/50 " : ""
+                className={`${baseBtn} hover:!bg-primary/50 ${selectedTool === "elip" ? "bg-primary/50 " : ""
                     }`}
                 onClick={() => select("elip")}
             >
-                <Circle width={16} height={16} strokeWidth={2} />
-                <div className="absolute bottom-2 right-0 text-[10px] leading-none px-1 rounded  text-foreground ">
-                    2
+                <div className="relative">
+                    <Circle width={16} height={16} strokeWidth={2} />
+                    <div className="absolute top-3 left-3 text-[10px] leading-none px-1 rounded text-foreground">
+                        2
+                    </div>
                 </div>
             </Button>
 
             <Button
                 variant="ghost"
-                className={`${baseBtn} relative hover:!bg-primary/50 ${selectedTool === "line" ? "bg-primary/50 " : ""
+                className={`${baseBtn} hover:!bg-primary/50 ${selectedTool === "line" ? "bg-primary/50 " : ""
                     }`}
                 onClick={() => select("line")}
             >
-                <Minus width={16} height={16} strokeWidth={2} />
-                <div className="absolute bottom-2 right-0 text-[10px] leading-none px-1 rounded  text-foreground ">
-                    3
+                <div className="relative">
+                    <Minus width={16} height={16} strokeWidth={2} />
+                    <div className="absolute top-3 left-3 text-[10px] leading-none px-1 rounded text-foreground">
+                        3
+                    </div>
                 </div>
             </Button>
 
             <Button
                 variant="ghost"
-                className={`${baseBtn} hover:!bg-primary/50 relative ${selectedTool === "grab" ? "bg-primary/50 " : ""
+                className={`${baseBtn} hover:!bg-primary/50 ${selectedTool === "grab" ? "bg-primary/50 " : ""
                     }`}
                 onClick={() => select("grab")}
             >
-                <Hand width={16} height={16} strokeWidth={2} />
-
-                <div className="absolute bottom-2 right-0 text-[10px] leading-none px-1 rounded  text-foreground ">
-                    4
+                <div className="relative">
+                    <Hand width={16} height={16} strokeWidth={2} />
+                    <div className="absolute top-3 left-3 text-[10px] leading-none px-1 rounded text-foreground">
+                        4
+                    </div>
                 </div>
             </Button>
 
-
             <Button
                 variant="ghost"
-                className={`${baseBtn} relative hover:!bg-primary/50 ${selectedTool === "cursor" ? "bg-primary/50 " : ""
+                className={`${baseBtn} hover:!bg-primary/50 ${selectedTool === "cursor" ? "bg-primary/50 " : ""
                     }`}
                 onClick={() => select("cursor")}
             >
-                <MousePointer width={16} height={16} strokeWidth={2} />
-                <div className="absolute bottom-2 right-0 text-[10px] leading-none px-1 rounded  text-foreground ">
-                    5
+                <div className="relative">
+                    <MousePointer width={16} height={16} strokeWidth={2} />
+                    <div className="absolute top-3 left-3 text-[10px] leading-none px-1 rounded text-foreground">
+                        5
+                    </div>
                 </div>
             </Button>
 
             <Button
                 variant="ghost"
-                className={`${baseBtn} relative  hover:!bg-primary/50 ${selectedTool === "pencil" ? "bg-primary/50 " : ""
+                className={`${baseBtn} hover:!bg-primary/50 ${selectedTool === "pencil" ? "bg-primary/50 " : ""
                     }`}
                 onClick={() => select("pencil")}
             >
-                <SquarePen width={16} height={16} strokeWidth={2} />
-                <div className="absolute bottom-2 right-0 text-[10px] leading-none px-1 rounded  text-foreground ">
-                    6
+                <div className="relative">
+                    <SquarePen width={16} height={16} strokeWidth={2} />
+                    <div className="absolute top-3 left-3 text-[10px] leading-none px-1 rounded text-foreground">
+                        6
+                    </div>
                 </div>
             </Button>
+
+            <div className="w-px h-10 bg-white/50 mx-2" />
+
+            <Button
+                variant="ghost"
+                className={`${baseBtn} hover:!bg-primary/50 ${selectedTool === "pencil" ? "bg-primary/50 " : ""
+                    }`}
+                onClick={() => select("pencil")}
+            >
+                <div className="relative">
+                    <Share2 width={16} height={16} strokeWidth={2} />
+                    {/* <div className="absolute top-3 left-3 text-[10px] leading-none px-1 rounded text-foreground">
+                        7
+                    </div> */}
+                </div>
+            </Button>
+
         </div>
     );
 }

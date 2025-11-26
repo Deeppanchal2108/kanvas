@@ -1339,29 +1339,29 @@ export class Game {
   keyDownHandler = (e: KeyboardEvent) => {
     if (!this.isWriting) {
       if (e.key === "1") {
-        this.setTool("grab");
-        if (this.onToolChange) {
-          this.onToolChange("grab");
-        }
-      } else if (e.key === "2") {
-        this.setTool("cursor");
-        if (this.onToolChange) {
-          this.onToolChange("cursor");
-        }
-      } else if (e.key === "3") {
         this.setTool("rect");
         if (this.onToolChange) {
           this.onToolChange("rect");
         }
-      } else if (e.key === "4") {
+      } else if (e.key === "2") {
         this.setTool("elip");
         if (this.onToolChange) {
           this.onToolChange("elip");
         }
-      } else if (e.key === "5") {
+      } else if (e.key === "3") {
         this.setTool("line");
         if (this.onToolChange) {
           this.onToolChange("line");
+        }
+      } else if (e.key === "4") {
+        this.setTool("grab");
+        if (this.onToolChange) {
+          this.onToolChange("grab");
+        }
+      } else if (e.key === "5") {
+        this.setTool("cursor");
+        if (this.onToolChange) {
+          this.onToolChange("cursor");
         }
       } else if (e.key === "6") {
         this.setTool("pencil");
