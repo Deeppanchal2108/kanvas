@@ -119,6 +119,7 @@ function Canvas({ socket, roomId, sharedKey }: Props) {
                     selectedTool={selectedTool}
                     setSelectedTool={handleToolChange}
                  
+                    roomId={roomId}
                     setGameTool={handleGameToolChange}
                 />
                 
