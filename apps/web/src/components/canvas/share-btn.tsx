@@ -13,6 +13,8 @@ import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import axios from 'axios'
 import { Room } from './tools'
+import { AxiosError } from 'axios'
+import { error } from 'console'
 
 
 
@@ -45,12 +47,25 @@ function ShareBtn({room }:{
                 const response = await axios.get(`http://localhost:3001/api/user/room/1/toggle-visibility`, {
                   withCredentials:true
                 });
-                
+
                 console.log("Visibility changed:", response.data);
                 setIsPublic(response.data.sharedType === "public");
-            } catch (error) {
-                console.error("Error fetching room data:", error);
-               toast.error("Failed to change visibility");
+            } catch (err) {
+                // console.error("Error fetching room data:", error);
+
+                const error = err as AxiosError;
+                if (error.response) {
+                    if (error.response.status === 404) {
+                        toast.error("Room not found");
+                    } else if (error.response.status === 403) {
+                        toast.error("You are not authorized to change the visibility of this room");
+                    } else {
+                        toast.error("Failed to change visibility");
+                    }
+                } else {
+               
+                    toast.error("Failed to change visibility");
+                }
             }
        
     }

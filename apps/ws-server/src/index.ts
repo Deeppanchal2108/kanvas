@@ -392,9 +392,41 @@ wss.on("connection", (ws: WebSocket, request: Request) => {
             if (!user.rooms.includes(roomId)) {
                 ws.send(JSON.stringify({
                     type: "error",
-                    message: "Youu must join the join before sending any messages"
+                    message: "You must join the join before sending any messages"
                 }))
             }
+
+
+            // console.log("parsedData sharedKey:", parsedData?.sharedKey);
+            if (parsedData?.sharedKey) {
+                const roomInfo = await prisma.room.findUnique({
+                    where: {
+                        id:numericRoomId
+                    },
+                    select: {
+                        adminId: true,
+                        sharedType: true,
+                        key: true
+                    }
+                })
+
+                if (!roomInfo) {
+                    ws.send(JSON.stringify({
+                        type: "error",
+                        message: "Room not found"
+                    }))
+                    return;
+                }
+
+                if (!(roomInfo.key === parsedData.sharedKey && roomInfo.sharedType === "public") && roomInfo.adminId !== userId) {
+                    ws.send(JSON.stringify({
+                        type: "error",
+                        message: "Unauthorized access to the room OR room is private"
+                    }))
+                    return;
+                }
+            }
+
 
 
             const message = JSON.parse(parsedData?.message);
@@ -487,6 +519,35 @@ wss.on("connection", (ws: WebSocket, request: Request) => {
                 return;
             }
 
+            if (parsedData?.sharedKey) {
+                const roomInfo = await prisma.room.findUnique({
+                    where: {
+                        id: numericRoomId
+                    },
+                    select: {
+                        adminId: true,
+                        sharedType: true,
+                        key: true
+                    }
+                })
+
+                if (!roomInfo) {
+                    ws.send(JSON.stringify({
+                        type: "error",
+                        message: "Room not found"
+                    }))
+                    return;
+                }
+
+                if (!(roomInfo.key === parsedData.sharedKey && roomInfo.sharedType === "public") && roomInfo.adminId !== userId) {
+                    ws.send(JSON.stringify({
+                        type: "error",
+                        message: "Unauthorized access to the room OR room is private"
+                    }))
+                    return;
+                }
+            }
+
             const message = JSON.parse(parsedData?.message);
             if (!message) {
                 return;
@@ -557,6 +618,36 @@ wss.on("connection", (ws: WebSocket, request: Request) => {
                         message: "Must join the room before sending messages."
                     }));
                     return;
+                }
+
+
+                if (parsedData?.sharedKey) {
+                    const roomInfo = await prisma.room.findUnique({
+                        where: {
+                            id: numericRoomId
+                        },
+                        select: {
+                            adminId: true,
+                            sharedType: true,
+                            key: true
+                        }
+                    })
+
+                    if (!roomInfo) {
+                        ws.send(JSON.stringify({
+                            type: "error",
+                            message: "Room not found"
+                        }))
+                        return;
+                    }
+
+                    if (!(roomInfo.key === parsedData.sharedKey && roomInfo.sharedType === "public") && roomInfo.adminId !== userId) {
+                        ws.send(JSON.stringify({
+                            type: "error",
+                            message: "Unauthorized access to the room OR room is private"
+                        }))
+                        return;
+                    }
                 }
 
                 await prisma.event.delete({

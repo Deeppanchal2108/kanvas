@@ -167,7 +167,7 @@ app.post("/api/user/room", middleware,async (req, res) => {
 // get chat messages of a room
 app.get("/api/user/chat/:roomId", middleware, async (req, res) => {
 
-    console.log("in chat api",req.params.roomId, req.query.sharedKey)
+    // console.log("in chat api",req.params.roomId, req.query.sharedKey)
     const  roomId  = Number(req.params.roomId);
 
     const authreq = req as AuthRequest;

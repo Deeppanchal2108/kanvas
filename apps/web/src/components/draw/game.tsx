@@ -1254,6 +1254,7 @@ export class Game {
           JSON.stringify({
             type: "chat_update",
             message: JSON.stringify(this.selectedShape),
+            sharedKey: this.sharedKey,
             roomId: this.roomId,
             chatId: this.selectedShape?.id,
           }),
@@ -1269,6 +1270,7 @@ export class Game {
         JSON.stringify({
           type: "chat_insert",
           message: JSON.stringify(shape),
+         sharedKey: this.sharedKey,
           roomId: this.roomId,
         })
       )
@@ -1384,6 +1386,7 @@ export class Game {
         this.socket?.send(
           JSON.stringify({
             type: "chat_delete",
+            sharedKey: this.sharedKey,
             roomId: this.roomId,
             chatId: shapeId,
           }),
