@@ -8,13 +8,28 @@ import { Request } from 'express';
 import { prisma } from '@repo/db/client';
 import { UserSchema, SignInSchema, CreateRoomSchema } from '@repo/common/types';
 import cors from 'cors'
+import cookieParser from "cookie-parser";
 
 
 const JWT_SECRET = "jwt_secret_hardcoded";
 const app = express();
 app.use(express.json());
 app.use(helmet());
-app.use(cors({}));
+app.use(cors({
+    credentials: true,
+    origin: "http://localhost:3000"
+}));
+
+app.use(cookieParser());
+
+
+
+const cookieConfig = {
+    httpOnly: true,
+    secure: false,
+    sameSite: "lax" as const,
+    maxAge: 1000 * 60 * 60 * 24 * 4,
+};
 
 
 function generateRandomSecureString(length: number):string {
@@ -110,7 +125,7 @@ app.post('/api/auth/login', async (req, res) => {
         }, JWT_SECRET, { expiresIn: '7d' })
 
 
-        res.status(200).json({ token })
+        res.status(200).cookie("_secure", token, cookieConfig).json({ message: "Login successfull ",token:token, name : user.name})
     } catch (error) {
 
         return res.status(500).json({ message: "Internal server error" })

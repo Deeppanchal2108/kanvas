@@ -1,5 +1,5 @@
 'use client'
-import React, { useState } from 'react'
+import React, { useState , useEffect} from 'react'
 import {
     Popover,
     PopoverContent,
@@ -23,17 +23,27 @@ function ShareBtn({room }:{
     room:Room | null
 }) {
     
-    const [isPublic, setIsPublic] = useState(room?.sharedType==="public"?true:false);
-    const [link, setLink] = useState(`http://localhost:3000/canvas/${room?.id}?sharedKey=${room?.key}` );
+    // console.log("ShareBtn room:", room , room?.key );
+
+    const [isPublic, setIsPublic] = useState(false);
+    const [link, setLink] = useState("");
+
     const [copied, setCopied] = useState(false);
 
+
+    useEffect(() => {
+        if (room) {
+            setIsPublic(room.sharedType === "public");
+            setLink(`http://localhost:3000/canvas/${room.id}?sharedKey=${room.key}`);
+        }
+    }, [room]);
 
     const changeVisibility = async () => { 
 
 
             try {
                 const response = await axios.get(`http://localhost:3001/api/user/room/1/toggle-visibility`, {
-                    headers: { Authorization: `Bearer ${"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI5ZDIyMWY1YS05OTJhLTQ0NDAtYTM3Ni04NTBiZDRjNmZlZjQiLCJpYXQiOjE3NjQ4NjEyNTMsImV4cCI6MTc2NTQ2NjA1M30.CrLo-gBzpV2jq7vtJEY9-0s6RCzQE-YWSg9nNyfXagE"}` }
+                  withCredentials:true
                 });
                 
                 console.log("Visibility changed:", response.data);

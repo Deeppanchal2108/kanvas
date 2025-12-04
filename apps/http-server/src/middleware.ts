@@ -8,9 +8,14 @@ import jwt, { JwtPayload } from "jsonwebtoken"
 const JWT_SECRET = "jwt_secret_hardcoded";
 interface AuthRequest extends Request { 
     userId?: string;
+
+    cookies:
+    {
+        _secure?: string;
+    }
 }
 const middleware = (req: AuthRequest, res: Response, next: NextFunction) => {
-    const token = req.headers["authorization"]?.split(" ")[1];
+    const token = req.cookies["_secure"]|| req.headers["authorization"]?.split(" ")[1];
 
     if (!token) { 
         return res.status(401).json({ error: "Unauthorized" });

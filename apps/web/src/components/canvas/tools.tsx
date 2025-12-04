@@ -44,7 +44,7 @@ export interface Room{
          const getRoomData = async () => {
              try {
                  const response = await axios.get(`http://localhost:3001/api/user/room/1`, {
-                     headers: { Authorization: `Bearer ${"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI5ZDIyMWY1YS05OTJhLTQ0NDAtYTM3Ni04NTBiZDRjNmZlZjQiLCJpYXQiOjE3NjQ4NjEyNTMsImV4cCI6MTc2NTQ2NjA1M30.CrLo-gBzpV2jq7vtJEY9-0s6RCzQE-YWSg9nNyfXagE"}` }
+                withCredentials:true
                  });
                  console.log("Room data:", response.data.room);
                  setRoom(response.data.room);
