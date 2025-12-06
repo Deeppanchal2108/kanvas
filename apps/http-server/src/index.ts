@@ -120,12 +120,27 @@ app.post('/api/auth/login', async (req, res) => {
         }
 
         const userId = user.id
-        const token = jwt.sign({
-            userId
-        }, JWT_SECRET, { expiresIn: '7d' })
+        const accessToken = jwt.sign(
+            { userId },
+            JWT_SECRET,
+            { expiresIn: "15m" }
+        );
 
 
-        res.status(200).cookie("_secure", token, cookieConfig).json({ message: "Login successfull ",token:token, name : user.name})
+        const refreshToken = jwt.sign(
+            { userId },
+            JWT_SECRET,
+            { expiresIn: "7d" }
+        );
+
+        const hashedRt = await bcrypt.hash(refreshToken, 10);
+
+        await prisma.user.update({
+            where: { id: userId },
+            data: { refreshToken: hashedRt } 
+        });
+
+        res.status(200).cookie("_secure", refreshToken, cookieConfig).json({ message: "Login successfull ",token:accessToken, name : user.name})
     } catch (error) {
 
         return res.status(500).json({ message: "Internal server error" })
@@ -133,6 +148,55 @@ app.post('/api/auth/login', async (req, res) => {
 
 })
 
+
+app.post('/api/auth/refresh', async (req, res) => {
+    const refreshToken = req.cookies._secure;
+    if (!refreshToken) return res.status(401).json({ message: "No refresh token" });
+
+
+    try {
+        const payload = jwt.verify(refreshToken, JWT_SECRET);
+
+
+        if (typeof payload !== "object" || !payload.userId) {
+            return res.status(401).json({ message: "Invalid refresh token" });
+        }
+
+        
+        const user = await prisma.user.findUnique({
+            where: { id: payload.userId }
+        });
+
+        if (!user || !user.refreshToken) {
+            return res.status(401).json({ message: "Invalid refresh token" });
+        }
+
+        const valid = await bcrypt.compare(refreshToken, user.refreshToken);
+
+
+        if (!valid) return res.status(401).json({ message: "Invalid refresh token" });
+
+
+
+        const newAccessToken = jwt.sign(
+            { userId: user.id },
+            JWT_SECRET,
+            { expiresIn: "15m" }
+        );
+
+        return res.json({ accessToken: newAccessToken , message : "Refresh access token successfull", name : user.name });
+
+    } catch (e) {
+        return res.status(401).json({ message: "Invalid refresh token" });
+    }
+
+})
+
+
+app.post('/api/auth/logout', async (req, res) => {
+  return res.json({ message: "Logout endpoint to be implemented" });
+
+})
 
 //create room route
 app.post("/api/user/room", middleware,async (req, res) => {
