@@ -205,7 +205,6 @@ function tokenExtractor(url: string | undefined): string | null {
 
 function checkUser(token: string): string | null {
 
-
     if (!token) {
         return null;
     }

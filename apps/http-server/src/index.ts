@@ -120,27 +120,27 @@ app.post('/api/auth/login', async (req, res) => {
         }
 
         const userId = user.id
-        const accessToken = jwt.sign(
-            { userId },
-            JWT_SECRET,
-            { expiresIn: "15m" }
-        );
+        // const accessToken = jwt.sign(
+        //     { userId },
+        //     JWT_SECRET,
+        //     { expiresIn: "15m" }
+        // );
 
 
         const refreshToken = jwt.sign(
             { userId },
             JWT_SECRET,
-            { expiresIn: "7d" }
+            { expiresIn: "4d" }
         );
 
-        const hashedRt = await bcrypt.hash(refreshToken, 10);
+        // const hashedRt = await bcrypt.hash(refreshToken, 10);
 
-        await prisma.user.update({
-            where: { id: userId },
-            data: { refreshToken: hashedRt } 
-        });
+        // await prisma.user.update({
+        //     where: { id: userId },
+        //     data: { refreshToken: hashedRt } 
+        // });
 
-        res.status(200).cookie("_secure", refreshToken, cookieConfig).json({ message: "Login successfull ",token:accessToken, name : user.name})
+        res.status(200).cookie("_secure", refreshToken, cookieConfig).json({ message: "Login successfull ", name : user.name})
     } catch (error) {
 
         return res.status(500).json({ message: "Internal server error" })

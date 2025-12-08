@@ -9,8 +9,10 @@ import { jwtVerify } from "jose";
 export default async function middleware(req:NextRequest) {
     const { pathname } = req.nextUrl
 
-    const authHeader =  req.cookies.get("_secure")?.value;
+    const authHeader = req.cookies.get("_secure")?.value;
+    console.log("Auth Header:", authHeader);
     let token = authHeader;
+
 
 
     // token ='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI5ZDIyMWY1YS05OTJhLTQ0NDAtYTM3Ni04NTBiZDRjNmZlZjQiLCJpYXQiOjE3NjQ4NjEyNTMsImV4cCI6MTc2NTQ2NjA1M30.CrLo-gBzpV2jq7vtJEY9-0s6RCzQE-YWSg9nNyfXagE'
@@ -39,12 +41,12 @@ export default async function middleware(req:NextRequest) {
         return NextResponse.json({ wsUrl });
     }
 
-    if (isAuthenticated && (pathname === "/signin" || pathname === "/signup")) {
+    if (isAuthenticated && (pathname === "/sign-in" || pathname === "/sign-up")) {
         return NextResponse.redirect(new URL("/dashboard", req.url));
     }
 
     if (!isAuthenticated && pathname.startsWith("/dashboard")) {
-        return NextResponse.redirect(new URL("/signin", req.url));
+        return NextResponse.redirect(new URL("/sign-in", req.url));
     }
 
     return NextResponse.next();
@@ -54,8 +56,8 @@ export default async function middleware(req:NextRequest) {
 
 export const config = {
     matcher: [
-        "/signin",
-        "/signup",
+        "/sign-in",
+        "/sign-up",
         "/dashboard/:path*", 
         "/ws-path", 
     ],

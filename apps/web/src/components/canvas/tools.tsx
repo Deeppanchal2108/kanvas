@@ -1,7 +1,7 @@
 "use client"
 import React, { useEffect } from "react";
 import { Tool } from "./canvas";
-import axios from "axios";
+import api from "@/lib/api";
 import {
     Circle,
     Hand,
@@ -43,7 +43,7 @@ export interface Room{
      useEffect(() => {
          const getRoomData = async () => {
              try {
-                 const response = await axios.get(`http://localhost:3001/api/user/room/1`, {
+                 const response = await api.get(`/user/room/1`, {
                 withCredentials:true
                  });
                  console.log("Room data:", response.data.room);

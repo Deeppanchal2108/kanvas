@@ -1,0 +1,122 @@
+"use client"
+import React, { useState } from 'react'
+import axios, { AxiosError } from 'axios'
+import { Button } from "@/components/ui/button"
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { toast } from 'sonner'
+import api from '@/lib/api'
+import { useRouter } from 'next/navigation'
+
+function SignUp() {
+    const router = useRouter()
+    const [email, setEmail] = useState("")
+    const [password, setPassword] = useState("")
+    const [name, setName] = useState("")
+    const [loading, setLoading] = useState(false)
+
+    const handleSignUp = async () => {
+        if (!name || !email || !password) {
+            toast.error("Please fill in all fields")
+            return
+        }
+
+        setLoading(true)
+        try {
+            const response = await api.post('/auth/signup', {
+                email,
+                password,
+                name
+            })
+
+            toast.success(`Welcome ${response.data.name || name}! Registration successful.`)
+
+            setName("")
+            setEmail("")
+            setPassword("")
+
+            router.push('/sign-in')
+        } catch (error) {
+            const err = error as AxiosError<{ message?: string }>
+
+            if (err.response) {
+                
+                if (err.response.status === 400) {
+                    toast.error("User already exists")
+                } else if (err.response.status === 500) {
+                    toast.error("Internal server error")
+                } else {
+                    toast.error(err.response.data?.message || "Registration failed")
+                }
+            } else {
+   toast.error("Error: " + err.message)
+            }
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    return (
+        <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
+            <Card className="w-full max-w-md">
+                <CardHeader className="space-y-1">
+                    <CardTitle className="text-2xl font-bold">Create an account</CardTitle>
+                    <CardDescription>
+                        Enter your details below to create your account
+                    </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="name">Name</Label>
+                        <Input
+                            id="name"
+                            type="text"
+                            placeholder="John Doe"
+                            value={name}
+                            onChange={(e) => setName(e.target.value)}
+                            disabled={loading}
+                        />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="email">Email</Label>
+                        <Input
+                            id="email"
+                            type="email"
+                            placeholder="john@example.com"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            disabled={loading}
+                        />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="password">Password</Label>
+                        <Input
+                            id="password"
+                            type="password"
+                            placeholder="••••••••"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            disabled={loading}
+                        />
+                    </div>
+                    <Button
+                        className="w-full"
+                        onClick={handleSignUp}
+                        disabled={loading}
+                    >
+                        {loading ? "Creating account..." : "Sign Up"}
+                    </Button>
+                </CardContent>
+            </Card>
+        </div>
+    )
+}
+
+export default SignUp

@@ -14,7 +14,8 @@ import { Input } from '@/components/ui/input'
 import axios from 'axios'
 import { Room } from './tools'
 import { AxiosError } from 'axios'
-import { error } from 'console'
+
+import api from '@/lib/api'
 
 
 
@@ -44,7 +45,7 @@ function ShareBtn({room }:{
 
 
             try {
-                const response = await axios.get(`http://localhost:3001/api/user/room/1/toggle-visibility`, {
+                const response = await api.get(`/user/room/1/toggle-visibility`, {
                   withCredentials:true
                 });
 
