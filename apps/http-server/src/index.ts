@@ -194,6 +194,8 @@ app.post('/api/auth/refresh', async (req, res) => {
 
 
 app.post('/api/auth/logout', async (req, res) => {
+
+    res.clearCookie('_secure', cookieConfig);
   return res.json({ message: "Logout endpoint to be implemented" });
 
 })

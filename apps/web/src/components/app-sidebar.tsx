@@ -1,0 +1,125 @@
+"use client"
+
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import {
+    Home,
+    Search,
+    LayoutGrid,
+    Star,
+    Users,
+   
+    type LucideIcon,
+} from "lucide-react"
+
+import {
+    Sidebar,
+    SidebarContent,
+    SidebarGroup,
+    SidebarGroupContent,
+    SidebarGroupLabel,
+    SidebarMenu,
+    SidebarMenuButton,
+    SidebarMenuItem,
+} from "@/components/ui/sidebar"
+
+interface SidebarItem {
+    title: string
+    href: string
+    icon: LucideIcon
+    shortcut?: string
+}
+
+interface SidebarSection {
+    title: string
+    items: SidebarItem[]
+}
+
+const sidebarData: SidebarSection[] = [
+    {
+        title: "",
+        items: [
+            { title: "Home", href: "/", icon: Home },
+            { title: "Search", href: "/search", icon: Search, shortcut: "Ctrl+K" },
+        ],
+    },
+    {
+        title: "Projects",
+        items: [
+            { title: "All projects", href: "/projects", icon: LayoutGrid },
+            { title: "Starred", href: "/starred", icon: Star },
+            { title: "Shared with me", href: "/shared", icon: Users },
+        ],
+    },
+    
+]
+
+export function AppSidebar() {
+    const pathname = usePathname()
+
+    const isActive = (href: string) => {
+        if (href === "/") return pathname === "/"
+        return pathname.startsWith(href)
+    }
+
+    return (
+        <Sidebar className="sidebar-gradient border-r border-sidebar-border pt">
+            <SidebarContent className="px-2 py-4 mt-14">
+                {sidebarData.map((section, sectionIndex) => (
+                    <SidebarGroup key={sectionIndex} className="mb-2">
+                        {section.title && (
+                            <SidebarGroupLabel className="px-3 py-2 text-xs font-medium tracking-wide uppercase text-sidebar-muted">
+                                {section.title}
+                            </SidebarGroupLabel>
+                        )}
+
+                        <SidebarGroupContent>
+                            <SidebarMenu className="space-y-0.5">
+                                {section.items.map((item) => {
+                                    const Icon = item.icon
+                                    const active = isActive(item.href)
+
+                                    return (
+                                        <SidebarMenuItem key={item.title}>
+                                            <SidebarMenuButton asChild>
+                                                <Link
+                                                    href={item.href}
+                                                    className={`
+                            group flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium
+                            transition-all duration-200 ease-out
+                            ${active
+                                                            ? "bg-sidebar-accent text-sidebar-item-active"
+                                                            : "text-sidebar-foreground/80 hover:bg-sidebar-item-hover hover:text-sidebar-item-active"
+                                                        }
+                          `}
+                                                >
+                                                    <Icon
+                                                        className={`
+                              h-4 w-4 flex-shrink-0 transition-colors duration-200
+                              ${active
+                                                                ? "text-sidebar-item-active"
+                                                                : "text-sidebar-muted group-hover:text-sidebar-item-active"
+                                                            }
+                            `}
+                                                    />
+
+                                                    <span className="flex-1">{item.title}</span>
+
+                                                    {item.shortcut && (
+                                                        <span className="text-xs font-normal text-sidebar-muted">
+                                                            {item.shortcut}
+                                                        </span>
+                                                    )}
+                                                </Link>
+                                            </SidebarMenuButton>
+                                        </SidebarMenuItem>
+                                    )
+                                })}
+                            </SidebarMenu>
+                        </SidebarGroupContent>
+                    </SidebarGroup>
+                ))}
+            </SidebarContent>
+        </Sidebar>
+    )
+}
