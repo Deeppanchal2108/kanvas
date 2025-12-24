@@ -40,7 +40,7 @@ const sidebarData: SidebarSection[] = [
         title: "",
         items: [
             { title: "Home", href: "/", icon: Home },
-            { title: "Search", href: "/search", icon: Search, shortcut: "Ctrl+K" },
+            { title: "Search", href: "/search", icon: Search, shortcut: "" },
         ],
     },
     {
@@ -63,12 +63,12 @@ export function AppSidebar() {
     }
 
     return (
-        <Sidebar className="sidebar-gradient border-r border-sidebar-border pt">
-            <SidebarContent className="px-2 py-4 mt-14">
+        <Sidebar className="sidebar-gradient border-r border-sidebar-border pt ">
+            <SidebarContent className= " bg- px-2 py-14 ">
                 {sidebarData.map((section, sectionIndex) => (
                     <SidebarGroup key={sectionIndex} className="mb-2">
                         {section.title && (
-                            <SidebarGroupLabel className="px-3 py-2 text-xs font-medium tracking-wide uppercase text-sidebar-muted">
+                            <SidebarGroupLabel className="px-3 py-2 text-xs text-foreground font-medium tracking-wide uppercase text-sidebar-muted">
                                 {section.title}
                             </SidebarGroupLabel>
                         )}

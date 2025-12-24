@@ -11,7 +11,7 @@ function layout({
     
 
        <SidebarProvider>
-      <div className="min-h-screen flex w-full bg-background">
+      <div className="min-h-screen flex w-full bg-background text-foreground">
         <AppSidebar />
         <main className="flex-1 overflow-auto">
           {children}
