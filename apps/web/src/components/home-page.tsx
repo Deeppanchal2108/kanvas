@@ -1,6 +1,9 @@
+'use client'
 import React from 'react'
 import RoomCard from './room-card'
 import CreateBtn from './create-btn'
+import PopUpCreateRoom from './popup-create-room'
+import { useState } from 'react'
 
 const dummyRooms = [
   {
@@ -41,22 +44,27 @@ const dummyRooms = [
 ]
 
 function HomePage() {
+  const [open, setOpen] = useState(false);
+
+  const [roomName, setRoomName] = useState("");
+  
+  const onSubmit = (name: string) => {
+    // Logic to create a new room
+    console.log("Creating room:", name);
+  }
   return (
     <div className="p-6">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
 
-        {/* Create button – takes 1 column */}
-        <CreateBtn />
+        <CreateBtn onOpen={() => setOpen(true)} />
+        <PopUpCreateRoom open={open} onOpenChange={setOpen}  onSubmit={onSubmit}/>
 
-        {/* First row remaining 2 cards */}
         {dummyRooms.slice(0, 2).map(room => (
           <RoomCard
             key={room.id}
             {...room}
           />
         ))}
-
-        {/* Second row – 3 cards */}
         {dummyRooms.slice(2).map(room => (
           <RoomCard
             key={room.id}

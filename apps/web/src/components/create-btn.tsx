@@ -1,7 +1,15 @@
 import React from 'react'
 import { Plus } from 'lucide-react'
-function CreateBtn() {
-  return (
+import { Button } from './ui/button'
+
+function CreateBtn({
+    onOpen
+}: {
+    onOpen: ()=>void
+}) {
+    return (
+      
+        <Button onClick={onOpen}>
       <div
 
           className="
@@ -22,7 +30,8 @@ function CreateBtn() {
 
             
           </div>
-      </div>
+            </div>
+        </Button>
   )
 }
 
