@@ -49,29 +49,22 @@ function HomePage() {
   const [roomName, setRoomName] = useState("");
   
   const onSubmit = (name: string) => {
-    // Logic to create a new room
+    
     console.log("Creating room:", name);
   }
   return (
-    <div className="p-6">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-
+    <div className="px-8 py-5 sm:px-7 lg:px-20">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 sm:gap-x-7">
         <CreateBtn onOpen={() => setOpen(true)} />
-        <PopUpCreateRoom open={open} onOpenChange={setOpen}  onSubmit={onSubmit}/>
+        <PopUpCreateRoom
+          open={open}
+          onOpenChange={setOpen}
+          onSubmit={onSubmit}
+        />
 
-        {dummyRooms.slice(0, 2).map(room => (
-          <RoomCard
-            key={room.id}
-            {...room}
-          />
+        {dummyRooms.map(room => (
+          <RoomCard key={room.id} {...room} />
         ))}
-        {dummyRooms.slice(2).map(room => (
-          <RoomCard
-            key={room.id}
-            {...room}
-          />
-        ))}
-
       </div>
     </div>
   )
