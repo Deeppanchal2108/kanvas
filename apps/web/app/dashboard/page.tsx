@@ -5,7 +5,7 @@ export default function Dashboard() {
     <div className="min-h-screen w-full flex flex-col bg-secondary text-foreground">
 
 
-      <h1 className="px-6 py-4 text-xl font-semibold font-pop-sans font-pop">
+      <h1 className="px-6 py-4 text-xl font-semibold font-outfit " >
         Projects
         </h1>
   

@@ -42,8 +42,8 @@ function PopUpCreateRoom({
     }
 
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-[400px]">
+        <Dialog open={open} onOpenChange={onOpenChange} >
+            <DialogContent className="sm:max-w-[400px] font-outfit bg-secondary">
                 <form onSubmit={handleSubmit}>
                     <DialogHeader>
                         <DialogTitle>Create Room</DialogTitle>
@@ -53,13 +53,19 @@ function PopUpCreateRoom({
                     </DialogHeader>
 
                     <div className="grid gap-3 py-4">
+
+
                         <Label htmlFor="room-name">Room name</Label>
+
                         <Input
                             id="room-name"
+                            name="room-name"
                             placeholder="My awesome room"
                             value={roomName}
                             onChange={(e) => setRoomName(e.target.value)}
                             autoFocus
+                            
+                            autoComplete="off"
                         />
                     </div>
 

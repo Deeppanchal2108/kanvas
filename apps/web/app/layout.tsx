@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 
 
-import { Jost, DM_Sans, Poppins } from "next/font/google";
+
+import { Outfit, Poppins } from "next/font/google"
+import { Jost, DM_Sans,  } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner"
@@ -20,12 +22,17 @@ const jost = Jost({
 })
 
 
-const poppins = Poppins({
-  variable: "--font-pop-sans",
+
+const outfit = Outfit({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800", "900"],
+  variable: "--font-outfit",
 })
 
+const poppins = Poppins({
+  subsets: ["latin"],
+  weight: ["400", "600"],
+  variable: "--font-poppins",
+})
 
 
 const dmSans = DM_Sans({
@@ -51,7 +58,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${geistSans.variable} ${geistMono.variable} ${poppins.variable} ${jost.variable} ${dmSans.variable} `}>
+      <body className={`${geistSans.variable} ${geistMono.variable} ${outfit.variable} ${poppins.variable} ${jost.variable} ${dmSans.variable} `}>
 
         <ThemeProvider
           attribute="class"

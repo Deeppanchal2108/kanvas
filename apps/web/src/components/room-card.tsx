@@ -26,7 +26,7 @@ function RoomCard({
         h-[300px]
         transition-transform duration-200
         hover:-translate-y-1
-        font-poppins
+        font-outfit
       "
     >
       <div className="relative h-[220px] bg-neutral-800 rounded-xl overflow-hidden">
