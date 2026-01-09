@@ -6,6 +6,8 @@ import CreateBtn from './create-btn'
 import PopUpCreateRoom from './popup-create-room'
 import api from '@/lib/api'
 import { toast } from 'sonner'
+import  SelectSortOrder  from './select-order'
+import  SelectVisibility  from './select-visibility'
 
 interface Room {
   id: string
@@ -66,12 +68,23 @@ function HomePage() {
   }, [rooms, visibility, sort])
 
   const onSubmit = async (name: string) => {
-    console.log('Creating room:', name)
+    
   }
-
   return (
     <div className="px-8 py-5 sm:px-7 lg:px-20">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 sm:gap-x-7">
+
+      <div className="flex items-center justify-end gap-3 mb-6">
+        <SelectSortOrder
+          value={sort}
+          onChange={setSort}
+        />
+        <SelectVisibility
+          value={visibility}
+          onChange={setVisibility}
+        />
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 sm:gap-x-7 gap-y-6">
         <CreateBtn onOpen={() => setOpen(true)} />
 
         <PopUpCreateRoom
@@ -86,6 +99,7 @@ function HomePage() {
       </div>
     </div>
   )
+
 }
 
-export default HomePage
+  export default HomePage

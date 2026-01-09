@@ -5,7 +5,7 @@ function CreateBtn({ onOpen }: { onOpen: () => void }) {
     return (
         <div
             onClick={onOpen}
-            className="group cursor-pointer w-full h-[280px]"
+            className="group cursor-pointer w-full h-[300px]"
         >
             <div className="h-54 flex items-center justify-center rounded-xl border-2 border-dashed border-neutral-500">
                 <Plus className="text-neutral-500" />
