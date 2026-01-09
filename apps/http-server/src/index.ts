@@ -298,11 +298,13 @@ app.get("/api/user/rooms", middleware, async (req, res) => {
                 id: true,
                 slug: true,
                 createdAt: true,
+                updatedAt: true,
+            
               key:true
             }
         })
 
-        if (!rooms) {
+        if (rooms.length === 0) {
             return res.status(400).json(
                 {
                 message : "no rooms found"

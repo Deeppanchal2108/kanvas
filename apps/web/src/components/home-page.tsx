@@ -1,68 +1,86 @@
 'use client'
-import React from 'react'
+
+import React, { useEffect, useMemo, useState } from 'react'
 import RoomCard from './room-card'
 import CreateBtn from './create-btn'
 import PopUpCreateRoom from './popup-create-room'
-import { useState } from 'react'
+import api from '@/lib/api'
+import { toast } from 'sonner'
 
-const dummyRooms = [
-  {
-    id: '1',
-    name: 'Project Hub',
-    sharedType: 'private' as const,
-    imageUrl: '/image.png',
-    updatedAt: '3 days ago',
-  },
-  {
-    id: '2',
-    name: 'Design Room',
-    sharedType: 'public' as const,
-    imageUrl: '/image.png',
-    updatedAt: '1 day ago',
-  },
-  {
-    id: '3',
-    name: 'Dev Space',
-    sharedType: 'private' as const,
-    imageUrl: '/image.png',
-    updatedAt: '5 hours ago',
-  },
-  {
-    id: '4',
-    name: 'Marketing',
-    sharedType: 'public' as const,
-    imageUrl: '/image.png',
-    updatedAt: 'Yesterday',
-  },
-  {
-    id: '5',
-    name: 'Research Lab',
-    sharedType: 'private' as const,
-    imageUrl: '/image.png',
-    updatedAt: '2 days ago',
-  },
-]
+interface Room {
+  id: string
+  slug: string
+  sharedType: 'public' | 'private'
+  createdAt: string
+  updatedAt: string
+  updatedAtTs: number
+  roomKey: string
+  imageUrl: string
+}
 
 function HomePage() {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false)
+  const [rooms, setRooms] = useState<Room[]>([])
+  const [sort, setSort] = useState<'newest' | 'oldest'>('newest')
+  const [visibility, setVisibility] =
+    useState<'all' | 'public' | 'private'>('all')
 
-  const [roomName, setRoomName] = useState("");
-  
-  const onSubmit = (name: string) => {
-    
-    console.log("Creating room:", name);
+  useEffect(() => {
+    const getRooms = async () => {
+      try {
+        const res = await api.get('/user/rooms')
+
+        const mappedRooms: Room[] = res.data.rooms.map((room: any) => ({
+          id: room.id,
+          slug: room.slug,
+          sharedType: room.sharedType,
+          createdAt: room.createdAt,
+          updatedAt: room.updatedAt,
+          updatedAtTs: new Date(room.updatedAt).getTime(), // 🔥 normalize once
+          roomKey: room.key,
+          imageUrl: '/image.png',
+        }))
+
+        setRooms(mappedRooms)
+      } catch (err) {
+        console.error(err)
+        toast.error('Failed to fetch rooms')
+      }
+    }
+
+    getRooms()
+  }, [])
+
+  const filteredRooms = useMemo(() => {
+    let result = rooms
+
+    if (visibility !== 'all') {
+      result = result.filter(r => r.sharedType === visibility)
+    }
+
+    return [...result].sort((a, b) =>
+      sort === 'newest'
+        ? b.updatedAtTs - a.updatedAtTs
+        : a.updatedAtTs - b.updatedAtTs
+    )
+  }, [rooms, visibility, sort])
+
+  const onSubmit = async (name: string) => {
+    console.log('Creating room:', name)
   }
+
   return (
     <div className="px-8 py-5 sm:px-7 lg:px-20">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 sm:gap-x-7">
         <CreateBtn onOpen={() => setOpen(true)} />
+
         <PopUpCreateRoom
           open={open}
           onOpenChange={setOpen}
           onSubmit={onSubmit}
         />
 
-        {dummyRooms.map(room => (
+        {filteredRooms.map(({ roomKey, ...room }) => (
           <RoomCard key={room.id} {...room} />
         ))}
       </div>

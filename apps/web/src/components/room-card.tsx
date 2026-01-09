@@ -2,9 +2,10 @@ import React from 'react'
 import Image from 'next/image'
 import { Badge } from './ui/badge'
 
+import {formatRelativeDate} from '@/lib/date'
 interface RoomCardProps {
     id: string
-    name: string
+    slug: string
     imageUrl?: string
     sharedType: 'private' | 'public'
     updatedAt?: string
@@ -13,7 +14,7 @@ interface RoomCardProps {
 
 function RoomCard({
   id,
-  name,
+  slug,
   imageUrl,
   sharedType,
   updatedAt,
@@ -33,7 +34,7 @@ function RoomCard({
         {imageUrl ? (
           <Image
             src={imageUrl}
-            alt={name}
+            alt={slug}
             fill
             className="object-cover transition-transform duration-300 group-hover:scale-105"
           />
@@ -52,7 +53,7 @@ function RoomCard({
             tracking-tight
           "
         >
-          {name}
+          {slug}
         </h3>
 
         <div
@@ -63,7 +64,7 @@ function RoomCard({
           "
         >
           <span className="opacity-80">
-            {updatedAt && `Edited ${updatedAt}`}
+            {updatedAt && `Edited ${formatRelativeDate(updatedAt)}`}
           </span>
 
           <Badge
