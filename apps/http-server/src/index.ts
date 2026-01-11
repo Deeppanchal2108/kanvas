@@ -213,14 +213,23 @@ app.post("/api/user/room", middleware,async (req, res) => {
         const { name } = result.data;
         const userId = authreq.userId!;
        
-      await  prisma.room.create({
-            data: {
+      const room = await  prisma.room.create({
+          data: {
+                
                 slug: name,
                 adminId: userId,
                 key:generateRandomSecureString(16)
-            }
+          }
+          , select: {
+            id: true,
+            slug: true,
+            sharedType: true,
+            createdAt: true,
+            updatedAt: true,
+            key: true
+          }
         })
-        return res.status(200).json({ message: "Room created successfully" })
+        return res.status(200).json({ message: "Room created successfully" , room: room })
     }
     catch (error) {
         console.log(error)

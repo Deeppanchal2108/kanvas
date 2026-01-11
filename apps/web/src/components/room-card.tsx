@@ -1,5 +1,6 @@
 import React from 'react'
 import Image from 'next/image'
+import Link from 'next/link'
 import { Badge } from './ui/badge'
 
 import {formatRelativeDate} from '@/lib/date'
@@ -20,6 +21,7 @@ function RoomCard({
   updatedAt,
 }: RoomCardProps) {
   return (
+    <Link href={`/canvas/${id}`}>
     <div
       className="
         group cursor-pointer bg-transparent
@@ -83,6 +85,7 @@ function RoomCard({
         </div>
       </div>
     </div>
+    </Link>
   )
 }
 

@@ -38,7 +38,7 @@ function HomePage() {
           sharedType: room.sharedType,
           createdAt: room.createdAt,
           updatedAt: room.updatedAt,
-          updatedAtTs: new Date(room.updatedAt).getTime(), // 🔥 normalize once
+          updatedAtTs: new Date(room.updatedAt).getTime(), 
           roomKey: room.key,
           imageUrl: '/image.png',
         }))
@@ -68,7 +68,16 @@ function HomePage() {
   }, [rooms, visibility, sort])
 
   const onSubmit = async (name: string) => {
-    
+    try {
+      const res = await api.post('/user/room', { name })
+      setRooms([...rooms, { id: res.data.room.id, slug: res.data.room.slug, sharedType: res.data.room.sharedType, createdAt: res.data.room.createdAt, updatedAt: res.data.room.updatedAt, updatedAtTs: new Date(res.data.room.updatedAt).getTime(), roomKey: res.data.room.roomKey, imageUrl: '/image.png' }])
+      toast.success('Room created successfully')
+     
+    } catch (err) {
+      console.error(err)
+      toast.error('Failed to create room')
+    }
+
   }
   return (
     <div className="px-8 py-5 sm:px-7 lg:px-20">

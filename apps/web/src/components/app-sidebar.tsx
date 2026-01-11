@@ -39,16 +39,16 @@ const sidebarData: SidebarSection[] = [
     {
         title: "",
         items: [
-            { title: "Home", href: "/", icon: Home },
+            { title: "Home", href: "/dashboard", icon: Home },
             { title: "Search", href: "/search", icon: Search, shortcut: "" },
         ],
     },
     {
         title: "Projects",
         items: [
-            { title: "All projects", href: "/projects", icon: LayoutGrid },
-            { title: "Starred", href: "/starred", icon: Star },
-            { title: "Shared with me", href: "/shared", icon: Users },
+            { title: "All projects", href: "/dashboard/projects", icon: LayoutGrid },
+            { title: "Starred", href: "/dashboard/starred", icon: Star },
+            { title: "Shared with me", href: "/dashboard/join", icon: Users },
         ],
     },
     
