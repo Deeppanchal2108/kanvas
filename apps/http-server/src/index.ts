@@ -386,6 +386,49 @@ app.get('/api/user/room/:roomId', middleware, async (req, res) => {
         return res.status(500).json({ message: "Internal Server Error!" });
     }
 });
+
+//join room route
+
+app.post("/api/user/join-room", middleware, async (req, res) => {
+    const authreq = req as AuthRequest
+    const userId = authreq.userId!
+    const sharedKey = req.query.sharedKey as string
+
+    try {
+        const room = await prisma.room.findFirst({
+            where: {
+                key: sharedKey,
+            },
+            select: {
+                id: true,
+                sharedType: true, 
+                adminId: true,
+                key: true,
+                slug: true,
+            },
+        })
+
+        if (!room) {
+            return res.status(404).json({ message: "Room not found" })
+        }
+
+        if (room.sharedType === "private" && room.adminId !== userId) {
+            return res.status(403).json({
+                message: "You are not allowed to join this private room",
+            })
+        }
+
+        return res.status(200).json({
+            message: "Room joined successfully",
+            room,
+        })
+    } catch (error) {
+        console.error(error)
+        return res.status(500).json({ message: "Internal Server Error!" })
+    }
+})
+
+
 app.listen(3001, () => {
     console.log('HTTP server is running on http://localhost:3001');
 });
