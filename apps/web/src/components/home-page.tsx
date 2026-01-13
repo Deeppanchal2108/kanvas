@@ -15,7 +15,9 @@ import  SelectVisibility  from './select-visibility'
   sharedType: 'public' | 'private'
   createdAt: string
   updatedAt: string
-  updatedAtTs: number
+   updatedAtTs: number
+
+   isStarred?: boolean 
   roomKey: string
   imageUrl: string
 }
@@ -32,6 +34,8 @@ function HomePage() {
       try {
         const res = await api.get('/user/rooms')
 
+        console.log ( "here are rooms ", res.data.rooms)
+
         const mappedRooms: Room[] = res.data.rooms.map((room: any) => ({
           id: room.id,
           slug: room.slug,
@@ -41,6 +45,7 @@ function HomePage() {
           updatedAtTs: new Date(room.updatedAt).getTime(), 
           roomKey: room.key,
           imageUrl: '/image.png',
+          isStarred: room.isStarred || false, 
         }))
 
         setRooms(mappedRooms)
@@ -103,7 +108,7 @@ function HomePage() {
         />
 
         {filteredRooms.map(({ roomKey, ...room }) => (
-          <RoomCard key={room.id} {...room} />
+          <RoomCard  key={room.id} {...room} />
         ))}
       </div>
     </div>

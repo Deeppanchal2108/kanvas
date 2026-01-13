@@ -2,8 +2,6 @@
 
 import React, { useEffect, useMemo, useState } from 'react'
 import RoomCard from './room-card'
-import CreateBtn from './create-btn'
-import PopUpCreateRoom from './popup-create-room'
 import api from '@/lib/api'
 import { toast } from 'sonner'
 import SelectSortOrder from './select-order'
@@ -21,6 +19,7 @@ function AllProjects() {
         const getRooms = async () => {
             try {
                 const res = await api.get('/user/rooms')
+                console.log("here are rooms ", res.data.rooms)
 
                 const mappedRooms: Room[] = res.data.rooms.map((room: any) => ({
                     id: room.id,
@@ -31,6 +30,7 @@ function AllProjects() {
                     updatedAtTs: new Date(room.updatedAt).getTime(),
                     roomKey: room.key,
                     imageUrl: '/image.png',
+                    isStarred: room.isStarred || false, 
                 }))
 
                 setRooms(mappedRooms)

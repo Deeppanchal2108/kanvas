@@ -308,7 +308,7 @@ app.get("/api/user/rooms", middleware, async (req, res) => {
                 slug: true,
                 createdAt: true,
                 updatedAt: true,
-            
+            star:true,
               key:true
             }
         })
@@ -320,7 +320,17 @@ app.get("/api/user/rooms", middleware, async (req, res) => {
             }
             )
         }
-        return res.status(200).json({rooms:rooms})
+        const roomsWithStarred = rooms.map(room => ({
+            id: room.id,
+            slug: room.slug,
+            sharedType: room.sharedType,
+            createdAt: room.createdAt,
+            updatedAt: room.updatedAt,
+            key: room.key,
+            isStarred: !!room.star, 
+        }))
+
+        return res.status(200).json({ rooms: roomsWithStarred })
 
     } catch (error) {
        return res.status(500).json({ message: "Internal Server Error!" });
@@ -427,6 +437,113 @@ app.post("/api/user/join-room", middleware, async (req, res) => {
         return res.status(500).json({ message: "Internal Server Error!" })
     }
 })
+
+
+
+
+// Star a room
+app.post("/api/user/rooms/:roomId/star", middleware, async (req, res) => {
+    const authreq = req as AuthRequest;
+    const userId = authreq.userId!;
+    const roomId = Number(req.params.roomId);
+
+    try {
+        const room = await prisma.room.findUnique({
+            where: { id: roomId }
+        });
+
+        if (!room) {
+            return res.status(404).json({ message: "Room not found" });
+        }
+
+
+        const existingStar = await prisma.starredRoom.findUnique({
+            where: { roomId }
+        });
+
+        if (existingStar) {
+            return res.status(400).json({ message: "Room already starred" });
+        }
+
+        
+        await prisma.starredRoom.create({
+            data: {
+                userId,
+                roomId,
+            },
+        });
+
+        return res.status(200).json({ message: "Room starred successfully" });
+    } catch (error) {
+        console.error("Error starring room:", error);
+        return res.status(500).json({ message: "Internal Server Error!" });
+    }
+});
+
+app.delete("/api/user/rooms/:roomId/star", middleware, async (req, res) => {
+    const authreq = req as AuthRequest;
+    const userId = authreq.userId!;
+    const roomId = Number(req.params.roomId);
+
+    try {
+        const existingStar = await prisma.starredRoom.findUnique({
+            where: { roomId }
+        });
+
+        if (!existingStar) {
+            return res.status(404).json({ message: "Star not found" });
+        }
+
+        if (existingStar.userId !== userId) {
+            return res.status(403).json({ message: "Unauthorized" });
+        }
+
+        await prisma.starredRoom.delete({
+            where: { roomId },
+        });
+
+        return res.status(200).json({ message: "Room unstarred successfully" });
+    } catch (error) {
+        console.error("Error unstarring room:", error);
+        return res.status(500).json({ message: "Internal Server Error!" });
+    }
+});
+
+app.get("/api/user/starred-rooms", middleware, async (req, res) => {
+    const authreq = req as AuthRequest;
+    const userId = authreq.userId!;
+
+    try {
+        const starredRooms = await prisma.starredRoom.findMany({
+            where: { userId },
+            include: {
+                room: {
+                    select: {
+                        id: true,
+                        slug: true,
+                        sharedType: true,
+                        createdAt: true,
+                        updatedAt: true,
+                        key: true,
+                    },
+                },
+            },
+            orderBy: {
+                createdAt: 'desc'
+            }
+        });
+
+        const rooms = starredRooms.map(sr => ({
+            ...sr.room,
+            isStarred: true
+        }));
+
+        return res.status(200).json({ rooms });
+    } catch (error) {
+        console.error("Error fetching starred rooms:", error);
+        return res.status(500).json({ message: "Internal Server Error!" });
+    }
+});
 
 
 app.listen(3001, () => {

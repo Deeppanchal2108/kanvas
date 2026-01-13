@@ -40,7 +40,7 @@ const sidebarData: SidebarSection[] = [
         title: "",
         items: [
             { title: "Home", href: "/dashboard", icon: Home },
-            { title: "Search", href: "/search", icon: Search, shortcut: "" },
+            // { title: "Search", href: "/search", icon: Search, shortcut: "" },
         ],
     },
     {
