@@ -24,6 +24,8 @@ model User {
   events    Event[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  starredRooms StarredRoom[] 
 }
 
 model Room {
@@ -36,6 +38,9 @@ model Room {
   events    Event[]
   sharedType String @default("public")
   key  String
+
+  
+  star        StarredRoom? 
 }
 
 model Event {
@@ -47,4 +52,18 @@ model Event {
   userId    String
   room      Room     @relation(fields: [roomId], references: [id])
   roomId    Int
+}
+
+
+
+model StarredRoom {
+  id        Int      @id @default(autoincrement())
+  userId    String
+  roomId    Int
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+  room Room @relation(fields: [roomId], references: [id])
+
+  @@unique([roomId]) 
 }
