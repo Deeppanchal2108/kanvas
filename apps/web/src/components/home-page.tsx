@@ -9,7 +9,7 @@ import { toast } from 'sonner'
 import  SelectSortOrder  from './select-order'
 import  SelectVisibility  from './select-visibility'
 
-interface Room {
+ export interface Room {
   id: string
   slug: string
   sharedType: 'public' | 'private'

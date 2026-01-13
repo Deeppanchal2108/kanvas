@@ -167,7 +167,7 @@ export class Game {
 
     if (this.isDark) {
       
-      this.canvasPreviewStrokeColor = "oklch(0.7162 0.1597 290.3962)"; // --primary
+      this.canvasPreviewStrokeColor = "oklch(0.7162 0.1597 290.3962)"; 
       this.canvasPreviewStrokeWidth = 3;
 
       this.canvasBgColor = "oklch(0.1743 0.0227 283.7998)"; // --background

@@ -46,7 +46,7 @@ const sidebarData: SidebarSection[] = [
     {
         title: "Projects",
         items: [
-            { title: "All projects", href: "/dashboard/projects", icon: LayoutGrid },
+            { title: "All projects", href: "/dashboard/all", icon: LayoutGrid },
             { title: "Starred", href: "/dashboard/starred", icon: Star },
             { title: "Shared with me", href: "/dashboard/join", icon: Users },
         ],
@@ -58,8 +58,10 @@ export function AppSidebar() {
     const pathname = usePathname()
 
     const isActive = (href: string) => {
-        if (href === "/") return pathname === "/"
-        return pathname.startsWith(href)
+        
+        if (pathname === href) return true
+        if (href === "/dashboard") return false
+        return pathname.startsWith(href + "/")
     }
 
     return (
