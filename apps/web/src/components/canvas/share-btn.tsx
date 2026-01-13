@@ -85,7 +85,7 @@ function ShareBtn({room }:{
                 <PopoverTrigger asChild>
                     <Button
                         variant="ghost"
-                        className={`${baseBtn} hover:!bg-primary/50`}
+                        className={`${baseBtn} hover:!bg-primary/30`}
                     >
                         <div className="relative">
                             <Share2 width={16} height={16} strokeWidth={2} />

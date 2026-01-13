@@ -66,7 +66,7 @@ export function AppSidebar() {
 
     return (
         <Sidebar className="sidebar-gradient border-r border-sidebar-border pt ">
-            <SidebarContent className= " bg- px-2 py-14 ">
+            <SidebarContent className= "  px-2 py-14 ">
                 {sidebarData.map((section, sectionIndex) => (
                     <SidebarGroup key={sectionIndex} className="mb-2">
                         {section.title && (

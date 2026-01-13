@@ -64,11 +64,11 @@ export interface Room{
 
     return (
         <div
-            className={`flex flex-row bg-secondary  h-15 w-[398px] rounded-[12px] mt-4 items-center justify-around cursor-pointer px-1`}
+            className={`flex flex-row bg-sidebar-accent  h-15 w-[398px] rounded-[12px] mt-4 items-center justify-around cursor-pointer px-1`}
         >
             <Button
                 variant="ghost"
-                className={`${baseBtn} hover:!bg-primary/50 ${selectedTool === "rect" ? "bg-primary/50" : ""
+                className={`${baseBtn} hover:!bg-primary/30 ${selectedTool === "rect" ? "bg-primary/30" : ""
                     }`}
                 onClick={() => select("rect")}
             >
@@ -86,7 +86,7 @@ export interface Room{
 
             <Button
                 variant="ghost"
-                className={`${baseBtn} hover:!bg-primary/50 ${selectedTool === "elip" ? "bg-primary/50 " : ""
+                className={`${baseBtn} hover:!bg-primary/30 ${selectedTool === "elip" ? "bg-primary/30 " : ""
                     }`}
                 onClick={() => select("elip")}
             >
@@ -100,7 +100,7 @@ export interface Room{
 
             <Button
                 variant="ghost"
-                className={`${baseBtn} hover:!bg-primary/50 ${selectedTool === "line" ? "bg-primary/50 " : ""
+                className={`${baseBtn} hover:!bg-primary/30 ${selectedTool === "line" ? "bg-primary/30 " : ""
                     }`}
                 onClick={() => select("line")}
             >
@@ -114,7 +114,7 @@ export interface Room{
 
             <Button
                 variant="ghost"
-                className={`${baseBtn} hover:!bg-primary/50 ${selectedTool === "grab" ? "bg-primary/50 " : ""
+                className={`${baseBtn} hover:!bg-primary/30 ${selectedTool === "grab" ? "bg-primary/30 " : ""
                     }`}
                 onClick={() => select("grab")}
             >
@@ -128,7 +128,7 @@ export interface Room{
 
             <Button
                 variant="ghost"
-                className={`${baseBtn} hover:!bg-primary/50 ${selectedTool === "cursor" ? "bg-primary/50 " : ""
+                className={`${baseBtn} hover:!bg-primary/30 ${selectedTool === "cursor" ? "bg-primary/30 " : ""
                     }`}
                 onClick={() => select("cursor")}
             >
@@ -142,7 +142,7 @@ export interface Room{
 
             <Button
                 variant="ghost"
-                className={`${baseBtn} hover:!bg-primary/50 ${selectedTool === "pencil" ? "bg-primary/50 " : ""
+                className={`${baseBtn} hover:!bg-primary/30 ${selectedTool === "pencil" ? "bg-primary/30 " : ""
                     }`}
                 onClick={() => select("pencil")}
             >
@@ -154,7 +154,7 @@ export interface Room{
                 </div>
             </Button>
 
-            <div className="w-px h-10 bg-white/50 mx-2" />
+            <div className="w-px h-10 bg-primary/30 mx-2" />
             <ShareBtn room={room} />
 
             

@@ -170,23 +170,23 @@ export class Game {
       this.canvasPreviewStrokeColor = "oklch(0.7162 0.1597 290.3962)"; 
       this.canvasPreviewStrokeWidth = 3;
 
-      this.canvasBgColor = "oklch(0.1743 0.0227 283.7998)"; // --background
-      this.canvasStrokeColor = "oklch(0.9185 0.0257 285.8834)"; // --foreground
+      this.canvasBgColor = "oklch(0.1800 0 0)"; 
+      this.canvasStrokeColor = "oklch(0.9185 0.0257 285.8834)"; 
       this.canvasStrokeWidth = 5;
 
       this.canvasFontType = `20px "Finger Paint"`;
-      this.canvasFontColor = "oklch(0.9185 0.0257 285.8834)"; // --foreground
+      this.canvasFontColor = "oklch(0.9185 0.0257 285.8834)"; 
     } else {
     
-      this.canvasPreviewStrokeColor = "oklch(0.5417 0.1790 288.0332)"; // --primary
+      this.canvasPreviewStrokeColor = "oklch(0.5417 0.1790 288.0332)";
       this.canvasPreviewStrokeWidth = 3;
 
-      this.canvasBgColor = "oklch(0.9730 0.0133 286.1503)"; // --background
-      this.canvasStrokeColor = "oklch(0.1743 0.0227 283.7998)"; // --primary foreground
+      this.canvasBgColor = "oklch(0.9730 0.0133 286.1503)"; 
+      this.canvasStrokeColor = "oklch(0.1743 0.0227 283.7998)"; 
       this.canvasStrokeWidth = 5;
 
       this.canvasFontType = `20px "Finger Paint"`;
-      this.canvasFontColor = "oklch(0.1743 0.0227 283.7998)"; // -- primary foreground
+      this.canvasFontColor = "oklch(0.1743 0.0227 283.7998)"; 
     }
 
 
@@ -592,6 +592,11 @@ export class Game {
 
     this.ctx.setTransform(1, 0, 0, 1, 0, 0);
     this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+    
+    this.ctx.fillStyle = this.canvasBgColor;
+    this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
 
     this.ctx.setTransform(
       this.scale * this.dpr,
