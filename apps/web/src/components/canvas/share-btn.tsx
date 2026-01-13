@@ -20,10 +20,10 @@ import api from '@/lib/api'
 
 
 const baseBtn =
-    "h-12 w-12 flex items-center justify-center rounded-full transition cursor-pointer";
+    "h-12 w-12 flex items-center justify-center rounded-[10px] transition cursor-pointer";
 
 function ShareBtn({room }:{
-    room:Room | null
+    room:Room 
 }) {
     
     // console.log("ShareBtn room:", room , room?.key );
@@ -41,17 +41,18 @@ function ShareBtn({room }:{
         }
     }, [room]);
 
-    const changeVisibility = async () => { 
+    const changeVisibility = async (nextState: boolean) => { 
 
+        if (!room) return;
 
-            try {
-                const response = await api.get(`/user/room/1/toggle-visibility`, {
-                  withCredentials:true
-                });
+        try {
+            const response = await api.get(
+                `/user/room/${room.id}/toggle-visibility`,
+                { withCredentials: true }
+            );
 
-                console.log("Visibility changed:", response.data);
-                setIsPublic(response.data.sharedType === "public");
-            } catch (err) {
+            setIsPublic(response.data.sharedType === "public");
+        } catch (err) {
                 // console.error("Error fetching room data:", error);
 
                 const error = err as AxiosError;
@@ -121,8 +122,9 @@ function ShareBtn({room }:{
                                     <Switch
                                         id="visibility"
                                         checked={isPublic}
-                                        onCheckedChange={()=>changeVisibility()}
+                                        onCheckedChange={(checked) => changeVisibility(checked)}
                                     />
+
                                 </div>
                             </div>
 

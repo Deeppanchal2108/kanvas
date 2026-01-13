@@ -43,9 +43,7 @@ export interface Room{
      useEffect(() => {
          const getRoomData = async () => {
              try {
-                 const response = await api.get(`/user/room/1`, {
-                withCredentials:true
-                 });
+                 const response = await api.get(`/user/room/${roomId}`);
                  console.log("Room data:", response.data.room);
                  setRoom(response.data.room);
              } catch (error) {
@@ -60,11 +58,11 @@ export interface Room{
 
     
     const baseBtn =
-        "h-12 w-12  flex items-center  justify-center rounded-lg transition cursor-pointer rounded-full ";
+        "h-12 w-12  flex items-center  justify-center rounded-[10px] transition cursor-pointer ";
 
     return (
         <div
-            className={`flex flex-row bg-sidebar-accent  h-15 w-[398px] rounded-[12px] mt-4 items-center justify-around cursor-pointer px-1`}
+            className={`flex flex-row bg-sidebar-accent  h-15 w-[398px] rounded-[12px] mt-4 items-center justify-around cursor-pointer px-1 font-outfit`}
         >
             <Button
                 variant="ghost"
@@ -155,7 +153,7 @@ export interface Room{
             </Button>
 
             <div className="w-px h-10 bg-primary/30 mx-2" />
-            <ShareBtn room={room} />
+            <ShareBtn room={room!} />
 
             
 

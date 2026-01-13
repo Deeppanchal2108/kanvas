@@ -348,9 +348,7 @@ app.get("/api/user/room/:roomId/toggle-visibility", middleware, async (req, res)
         const room = await prisma.room.findUnique({
             where: {
                 id: roomId,
-              
             }
-
         });
         if (!room) {
             return res.status(404).json({ message: "Room not found" });
@@ -378,7 +376,15 @@ app.get("/api/user/room/:roomId/toggle-visibility", middleware, async (req, res)
 app.get('/api/user/room/:roomId', middleware, async (req, res) => {
     const authreq = req as AuthRequest;
     const userId = authreq.userId!;
+
+    console.log("ROom id is gettign in :",req.params)
     const roomId = Number(req.params.roomId);
+
+
+    if (!req.params.roomId || Number.isNaN(roomId)) {
+        return res.status(400).json({ message: "Invalid roomId" });
+    }
+
     try {
         const room = await prisma.room.findUnique({
             where: {
