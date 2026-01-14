@@ -37,7 +37,7 @@ function Canvas({ socket, roomId, sharedKey }: Props) {
         }
     };
 
-    
+
     const handleToolChange = (tool: Tool) => {
         setSelectedTool(tool);
     };
@@ -115,7 +115,7 @@ function Canvas({ socket, roomId, sharedKey }: Props) {
                 className={`absolute right-4 bottom-4 z-10 ${panningStatus ? "pointer-events-none" : "pointer-events-auto"
                     } select-none`}
             >
-                <AIAssistantSheet />
+                <AIAssistantSheet game={ game} />
             </div>
         </div>
     )

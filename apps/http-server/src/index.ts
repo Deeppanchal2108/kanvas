@@ -9,7 +9,7 @@ import { prisma } from '@repo/db/client';
 import { UserSchema, SignInSchema, CreateRoomSchema } from '@repo/common/types';
 import cors from 'cors'
 import cookieParser from "cookie-parser";
-
+import { runCanvasAgent } from './ai/llm';
 
 const JWT_SECRET = "jwt_secret_hardcoded";
 const app = express();
@@ -552,6 +552,27 @@ app.get("/api/user/starred-rooms", middleware, async (req, res) => {
 });
 
 
+
+
+app.post("/api/ai", async (req, res) => {
+    try {
+        const output = await runCanvasAgent(req.body);
+        res.status(200).json(output);
+    } catch (err: any) {
+        console.error(err);
+        res.status(400).json({
+            error: err.message ?? "Agent failed",
+        });
+    }
+});
+
+
+
+
 app.listen(3001, () => {
     console.log('HTTP server is running on http://localhost:3001');
 });
+
+
+
+

@@ -8,6 +8,7 @@ import {
     SheetTitle,
     SheetTrigger,
 } from "@/components/ui/sheet"
+import api from "@/lib/api"
 import { Sparkles, Send, Sparkle } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { ScrollArea } from "@/components/ui/scroll-area"
@@ -19,47 +20,85 @@ interface Message {
     timestamp: Date
 }
 
-export function AIAssistantSheet() {
+export function AIAssistantSheet({ game }: { game: any }) {
     const [messages, setMessages] = useState<Message[]>([
-        {
-            id: "1",
-            role: "assistant",
-            content: "I've analyzed the initial sketch. To complete the User Authentication Flow, we should consider adding a Forgot Password branch and MFA verification.",
-            timestamp: new Date(),
-        },
+        
     ])
     const [inputValue, setInputValue] = useState("")
     const [isOpen, setIsOpen] = useState(false)
+    const [isLoading, setIsLoading] = useState(false);
     const scrollEndRef = useRef<HTMLDivElement>(null)
 
-    // Auto-scroll to bottom when messages change
     useEffect(() => {
         scrollEndRef.current?.scrollIntoView({ behavior: "smooth" })
     }, [messages])
 
-    const handleSendMessage = () => {
-        if (!inputValue.trim()) return
+   
 
-        const userMessage: Message = {
+    const handleSendMessage = async () => {
+        if (!inputValue.trim() || isLoading) return;
+
+        const userText = inputValue;
+
+        const chatHistory = messages.map(m => ({
+            role: m.role,
+            content: m.content
+        }));
+
+        const userMsg: Message = {
             id: Date.now().toString(),
             role: "user",
-            content: inputValue,
+            content: userText,
             timestamp: new Date(),
-        }
+        };
+        setMessages((prev) => [...prev, userMsg]);
+        setInputValue("");
+        setIsLoading(true);
 
-        setMessages((prev) => [...prev, userMessage])
-        setInputValue("")
+        try {
 
-        setTimeout(() => {
-            const aiMessage: Message = {
+            const payload = {
+                userMessage: userText,
+                chatHistory: chatHistory,
+                existingShapes: game?.existingShape || [],
+                viewport: {
+                    centerX: (-(game?.panX || 0) + (game?.canvas?.width || 0) / 2) / (game?.scale || 1),
+                    centerY: (-(game?.panY || 0) + (game?.canvas?.height || 0) / 2) / (game?.scale || 1),
+                    width: game?.canvas?.width || window.innerWidth,
+                    height: game?.canvas?.height || window.innerHeight,
+                    scale: game?.scale || 1
+                },
+                recentActions: [] 
+            };
+
+            const response = await api.post("/ai", payload);
+            const data = response.data || response;
+
+            const aiMsg: Message = {
                 id: (Date.now() + 1).toString(),
                 role: "assistant",
-                content: "I understand your request. Let me help you with that.",
+                content: data.chatResponse,
                 timestamp: new Date(),
+            };
+
+            setMessages((prev) => [...prev, aiMsg]);
+
+            if (data.actions && Array.isArray(data.actions)) {
+                game.applyAiActions(data.actions);
             }
-            setMessages((prev) => [...prev, aiMessage])
-        }, 1000)
-    }
+
+        } catch (error) {
+            console.error("AI Error:", error);
+            setMessages((prev) => [...prev, {
+                id: `error-${Date.now()}`,
+                role: "assistant",
+                content: "Sorry, I encountered an error processing that request.",
+                timestamp: new Date()
+            }]);
+        } finally {
+            setIsLoading(false);
+        }
+    };
 
     const handleKeyDown = (e: React.KeyboardEvent) => {
         if (e.key === "Enter" && !e.shiftKey) {

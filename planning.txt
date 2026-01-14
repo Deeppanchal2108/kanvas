@@ -1,0 +1,35 @@
+{
+  "userMessage": "make two circles touching each other",
+
+  "viewport": {
+    "centerX": 1240,
+    "centerY": 980,
+    "width": 800,
+    "height": 600,
+    "scale": 1.2
+  },
+
+  "chatHistory": [
+    {
+      "role": "user",
+      "content": "create a big circle in the center"
+    },
+    {
+      "role": "assistant",
+      "content": "Created a big circle in the center"
+    }
+  ],
+
+  "existingShapes": [
+    {
+      "id": 12,
+      "type": "elip",
+      "centerX": 1240,
+      "centerY": 980,
+      "radiusX": 100,
+      "radiusY": 100
+    }
+  ],
+
+  "recentActions": []
+}

@@ -1499,7 +1499,41 @@ export class Game {
   };
 
 
+
+
+  // Inside your Game class in game.ts
+  applyAiActions(actions: any[]) {
+    actions.forEach(action => {
+      if (action.op === 'insert') {
+        this.socket?.send(JSON.stringify({
+          type: "chat_insert",
+          message: JSON.stringify(action.shape),
+          sharedKey: this.sharedKey,
+          roomId: this.roomId,
+        }));
+      } else if (action.op === 'update' && action.shapeId) {
+        this.socket?.send(JSON.stringify({
+          type: "chat_update",
+          message: JSON.stringify(action.shape),
+          chatId: action.shapeId,
+          sharedKey: this.sharedKey,
+          roomId: this.roomId,
+        }));
+      } else if (action.op === 'delete' && action.shapeId) {
+        this.socket?.send(JSON.stringify({
+          type: "chat_delete",
+          chatId: action.shapeId,
+          sharedKey: this.sharedKey,
+          roomId: this.roomId,
+        }));
+      }
+    });
+  }
 }
+
+
+
+
 
 
 
