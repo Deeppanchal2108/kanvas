@@ -12,6 +12,8 @@ import Link from 'next/link'
 import { Game } from '../draw/game'
 
 import Tools from './tools'
+
+import { AIAssistantSheet } from './ai-assitant-sheet'
 export type Tool = "rect" | "elip" | "pencil" | "text" | "line" | "grab" | "cursor"
 function Canvas({ socket, roomId, sharedKey }: Props) {
     const bgCanvasRef = useRef<HTMLCanvasElement>(null)
@@ -90,7 +92,7 @@ function Canvas({ socket, roomId, sharedKey }: Props) {
                         className="h-12 px-4 bg-sidebar-accent rounded-xl flex items-center gap-2 hover:bg-primary/30 transition"
                     >
                         <ArrowLeft width={16} height={16} strokeWidth={2} />
-                        <span className="text-sm font-medium font-outfit" >Exit</span>
+                        <span className="text-sm  font-medium font-outfit" >Exit</span>
                     </Button>
                 </Link>
             </div>
@@ -104,6 +106,13 @@ function Canvas({ socket, roomId, sharedKey }: Props) {
                     roomId={roomId}
                     setGameTool={handleGameToolChange}
                 />
+            </div>
+
+            <div
+                className={`absolute right-4 bottom-4 z-10 ${panningStatus ? "pointer-events-none" : "pointer-events-auto"
+                    } select-none`}
+            >
+                <AIAssistantSheet />
             </div>
         </div>
     )
