@@ -11,7 +11,6 @@ const PING_TIMEOUT = 30000;
 
 interface User {
     ws: WebSocket,
-
     rooms: string[],
     userId: string,
     pingTimeout?: NodeJS.Timeout,

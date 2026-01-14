@@ -1,6 +1,5 @@
 "use client"
-
-import { useState } from "react"
+import { useState, useRef, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import {
     Sheet,
@@ -9,10 +8,9 @@ import {
     SheetTitle,
     SheetTrigger,
 } from "@/components/ui/sheet"
-import { Sparkles, Send, Paperclip, Mic, Sparkle, X } from "lucide-react"
+import { Sparkles, Send, Sparkle } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { Badge } from "@/components/ui/badge"
 
 interface Message {
     id: string
@@ -32,6 +30,12 @@ export function AIAssistantSheet() {
     ])
     const [inputValue, setInputValue] = useState("")
     const [isOpen, setIsOpen] = useState(false)
+    const scrollEndRef = useRef<HTMLDivElement>(null)
+
+    // Auto-scroll to bottom when messages change
+    useEffect(() => {
+        scrollEndRef.current?.scrollIntoView({ behavior: "smooth" })
+    }, [messages])
 
     const handleSendMessage = () => {
         if (!inputValue.trim()) return
@@ -46,7 +50,6 @@ export function AIAssistantSheet() {
         setMessages((prev) => [...prev, userMessage])
         setInputValue("")
 
-        // Simulate AI response
         setTimeout(() => {
             const aiMessage: Message = {
                 id: (Date.now() + 1).toString(),
@@ -58,18 +61,13 @@ export function AIAssistantSheet() {
         }, 1000)
     }
 
-    const handleKeyPress = (e: React.KeyboardEvent) => {
+    const handleKeyDown = (e: React.KeyboardEvent) => {
         if (e.key === "Enter" && !e.shiftKey) {
             e.preventDefault()
             handleSendMessage()
         }
     }
 
-    const suggestedActions = [
-        "Explain flowchart",
-        "Add sticky notes",
-        "Optimize layout",
-    ]
 
     return (
         <Sheet open={isOpen} onOpenChange={setIsOpen}>
@@ -82,40 +80,31 @@ export function AIAssistantSheet() {
                     <Sparkles width={20} height={20} strokeWidth={2} />
                 </Button>
             </SheetTrigger>
-            <SheetContent className="w-full sm:max-w-[400px] p-0 flex flex-col bg-[#0a0a0a] border-l border-border">
-                <SheetHeader className="px-6 py-4 border-b border-border flex-shrink-0">
+            <SheetContent className="w-full sm:max-w-[400px] p-0 flex flex-col bg-[#0a0a0a] border-l border-border font-poppins h-full">
+                <SheetHeader className="px-6 py-4 border-b border-border shrink-0">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                            <div className="h-8 w-8 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
+                            <div className="h-8 w-8 rounded-full bg-gradient-to-br from-blue-500 to-violet-500 flex items-center justify-center">
                                 <Sparkle className="h-4 w-4 text-white" />
                             </div>
                             <div>
                                 <SheetTitle className="text-base font-semibold">AI Assistant</SheetTitle>
-                                <p className="text-xs text-muted-foreground">MONOCHROME ENGINE</p>
                             </div>
                         </div>
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8"
-                            onClick={() => setIsOpen(false)}
-                        >
-                            <X className="h-4 w-4" />
-                        </Button>
                     </div>
                 </SheetHeader>
 
-                <ScrollArea className="flex-1 px-6">
-                    <div className="py-4 space-y-6">
+                <ScrollArea className="flex-1 overflow-y-auto">
+                    <div className="px-6 py-4 space-y-6">
                         {messages.map((message) => (
                             <div key={message.id} className="space-y-2">
                                 <div className="flex items-center gap-2">
                                     {message.role === "assistant" ? (
-                                        <div className="h-6 w-6 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center flex-shrink-0">
+                                        <div className="h-6 w-6 rounded-full bg-gradient-to-br from-blue-500 to-violet-500 flex items-center justify-center shrink-0">
                                             <Sparkle className="h-3 w-3 text-white" />
                                         </div>
                                     ) : (
-                                        <div className="h-6 w-6 rounded-full bg-muted flex items-center justify-center flex-shrink-0">
+                                        <div className="h-6 w-6 rounded-full bg-muted flex items-center justify-center shrink-0">
                                             <span className="text-xs font-semibold">U</span>
                                         </div>
                                     )}
@@ -125,8 +114,8 @@ export function AIAssistantSheet() {
                                 </div>
                                 <div
                                     className={`ml-8 p-3 rounded-lg ${message.role === "assistant"
-                                            ? "bg-muted/50"
-                                            : "bg-primary/10 border border-primary/20"
+                                        ? "bg-muted/50"
+                                        : "bg-primary/10 border border-primary/20"
                                         }`}
                                 >
                                     <p className="text-sm leading-relaxed">{message.content}</p>
@@ -152,48 +141,21 @@ export function AIAssistantSheet() {
                                 )}
                             </div>
                         ))}
+                        <div ref={scrollEndRef} />
                     </div>
                 </ScrollArea>
 
-                <div className="flex-shrink-0 border-t border-border">
+                <div className="shrink-0 border-t border-border bg-[#0a0a0a]">
                     <div className="px-4 py-3">
-                        <div className="flex gap-2 mb-3 flex-wrap">
-                            {suggestedActions.map((action) => (
-                                <Badge
-                                    key={action}
-                                    variant="secondary"
-                                    className="cursor-pointer hover:bg-secondary/80 text-xs px-3 py-1"
-                                    onClick={() => setInputValue(action)}
-                                >
-                                    {action}
-                                </Badge>
-                            ))}
-                        </div>
                         <div className="relative">
                             <Input
                                 placeholder="Describe a whiteboard element..."
                                 value={inputValue}
                                 onChange={(e) => setInputValue(e.target.value)}
-                                onKeyPress={handleKeyPress}
-                                className="pr-24 bg-muted/50 border-border focus-visible:ring-1 focus-visible:ring-primary"
+                                onKeyDown={handleKeyDown}
+                                className="pr-20 bg-muted/50 border-border focus-visible:ring-1 focus-visible:ring-primary"
                             />
                             <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
-                                <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    className="h-8 w-8"
-                                    title="Attach file"
-                                >
-                                    <Paperclip className="h-4 w-4" />
-                                </Button>
-                                <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    className="h-8 w-8"
-                                    title="Voice input"
-                                >
-                                    <Mic className="h-4 w-4" />
-                                </Button>
                                 <Button
                                     size="icon"
                                     className="h-8 w-8 bg-primary hover:bg-primary/90"
@@ -204,9 +166,6 @@ export function AIAssistantSheet() {
                                 </Button>
                             </div>
                         </div>
-                        <p className="text-[10px] text-muted-foreground text-center mt-2">
-                            System operates in a graysacle coherent engine
-                        </p>
                     </div>
                 </div>
             </SheetContent>

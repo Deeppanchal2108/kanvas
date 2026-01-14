@@ -18,6 +18,7 @@ export type Tool = "rect" | "elip" | "pencil" | "text" | "line" | "grab" | "curs
 function Canvas({ socket, roomId, sharedKey }: Props) {
     const bgCanvasRef = useRef<HTMLCanvasElement>(null)
     const [selectedTool, setSelectedTool] = useState<Tool>("cursor")
+
     //for the user to grab
     const [panningStatus, setPanningStatus] = useState<boolean>(false);
 
@@ -35,6 +36,8 @@ function Canvas({ socket, roomId, sharedKey }: Props) {
                 return "cursor-crosshair";
         }
     };
+
+    
     const handleToolChange = (tool: Tool) => {
         setSelectedTool(tool);
     };
