@@ -377,7 +377,7 @@ app.get('/api/user/room/:roomId', middleware, async (req, res) => {
     const authreq = req as AuthRequest;
     const userId = authreq.userId!;
 
-    console.log("ROom id is gettign in :",req.params)
+    // console.log("ROom id is gettign in :",req.params)
     const roomId = Number(req.params.roomId);
 
 
@@ -552,8 +552,6 @@ app.get("/api/user/starred-rooms", middleware, async (req, res) => {
 });
 
 
-
-
 app.post("/api/ai", async (req, res) => {
     try {
         const output = await runCanvasAgent(req.body);
@@ -565,8 +563,6 @@ app.post("/api/ai", async (req, res) => {
         });
     }
 });
-
-
 
 
 app.listen(3001, () => {

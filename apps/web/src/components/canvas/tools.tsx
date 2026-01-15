@@ -45,7 +45,7 @@ export interface Room{
          const getRoomData = async () => {
              try {
                  const response = await api.get(`/user/room/${roomId}`);
-                 console.log("Room data:", response.data.room);
+                //  console.log("Room data:", response.data.room);
                  setRoom(response.data.room);
              } catch (error) {
                  console.error("Error fetching room data:", error);
@@ -59,11 +59,11 @@ export interface Room{
 
     
     const baseBtn =
-        "h-12 w-12  flex items-center  justify-center rounded-[10px] transition cursor-pointer ";
+        "h-10 w-10 sm:h-10 sm:w-10  flex items-center  justify-center rounded-[6px]   sm:rounded-[10px] transition cursor-pointer ";
 
     return (
         <div
-            className={`flex flex-row bg-sidebar-accent  h-15 w-[410px] rounded-[12px] mt-4 items-center justify-around cursor-pointer px-1 font-outfit`}
+            className={`flex flex-row bg-sidebar-accent  h-13 sm:h-15 w-[340px] sm:w-[370px]  md:w-[410px] rounded-[12px] mt-4 items-center justify-around cursor-pointer px-1 font-outfit`}
         >
             <Button
                 variant="ghost"
@@ -165,7 +165,7 @@ export interface Room{
                     </div>
                 </div>
             </Button>
-            <div className="w-px h-10 bg-primary/30 mx-2" />
+            <div className="w-px h-10 bg-primary/30  mx-1 sm:mx-2" />
             <ShareBtn room={room!} />
 
             

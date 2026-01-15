@@ -15,6 +15,8 @@ import Tools from './tools'
 
 import { AIAssistantSheet } from './ai-assitant-sheet'
 export type Tool = "rect" | "elip" | "pencil" | "text" | "line" | "grab" | "cursor"
+
+
 function Canvas({ socket, roomId, sharedKey }: Props) {
     const bgCanvasRef = useRef<HTMLCanvasElement>(null)
     const [selectedTool, setSelectedTool] = useState<Tool>("cursor")
@@ -86,8 +88,12 @@ function Canvas({ socket, roomId, sharedKey }: Props) {
             ></canvas>
 
             <div
-                className={`absolute right-4 top-4 z-10 ${panningStatus ? "pointer-events-none" : "pointer-events-auto"
-                    } select-none`}
+                className={`absolute z-10 select-none 
+        ${panningStatus ? "pointer-events-none" : "pointer-events-auto"}
+       
+        left-4 bottom-16 
+    
+        lg:left-auto lg:bottom-auto lg:right-4 lg:top-4`}
             >
                 <Link href="/dashboard">
                     <Button
@@ -95,7 +101,7 @@ function Canvas({ socket, roomId, sharedKey }: Props) {
                         className="h-12 px-4 bg-sidebar-accent rounded-xl flex items-center gap-2 hover:bg-primary/30 transition"
                     >
                         <ArrowLeft width={16} height={16} strokeWidth={2} />
-                        <span className="text-sm  font-medium font-outfit" >Exit</span>
+                        <span className="text-sm font-medium font-outfit">Exit</span>
                     </Button>
                 </Link>
             </div>
@@ -112,7 +118,7 @@ function Canvas({ socket, roomId, sharedKey }: Props) {
             </div>
 
             <div
-                className={`absolute right-4 bottom-4 z-10 ${panningStatus ? "pointer-events-none" : "pointer-events-auto"
+                className={`absolute right-4 sm:bottom-4 bottom-16 z-10 ${panningStatus ? "pointer-events-none" : "pointer-events-auto"
                     } select-none`}
             >
                 <AIAssistantSheet game={ game} />

@@ -20,7 +20,7 @@ import api from '@/lib/api'
 
 
 const baseBtn =
-    "h-12 w-12 flex items-center justify-center rounded-[10px] transition cursor-pointer";
+    "h-10 w-10 sm:h-10 sm:w-10  flex items-center  justify-center rounded-[6px]   sm:rounded-[10px] transition cursor-pointer ";
 
 function ShareBtn({room }:{
     room:Room 
