@@ -8,6 +8,7 @@ import {
     LayoutGrid,
     Star,
     Users,
+    Layers2,
    
     type LucideIcon,
 } from "lucide-react"
@@ -18,6 +19,7 @@ import {
     SidebarGroup,
     SidebarGroupContent,
     SidebarGroupLabel,
+    SidebarHeader,
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
@@ -66,6 +68,17 @@ export function AppSidebar() {
 
     return (
         <Sidebar className="sidebar-gradient border-r border-sidebar-border pt ">
+            <SidebarHeader className="px-5 py-4 border-b border-sidebar-border">
+                <Link href="/" className="flex items-center gap-2 group">
+                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center shadow-md group-hover:shadow-lg transition-shadow">
+                        <Layers2 className="w-5 h-5 text-white" />
+                    </div>
+                    <span className="text-xl font-bold text-sidebar-foreground font-poppins">
+                        Kanvas
+                    </span>
+                </Link>
+            </SidebarHeader>
+
             <SidebarContent className= "  px-2 py-14 ">
                 {sidebarData.map((section, sectionIndex) => (
                     <SidebarGroup key={sectionIndex} className="mb-2">

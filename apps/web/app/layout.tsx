@@ -58,7 +58,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${geistSans.variable} ${geistMono.variable} ${outfit.variable} ${poppins.variable} ${jost.variable} ${dmSans.variable} `}>
+      <body className={`${geistSans.variable} ${geistMono.variable} ${outfit.variable} ${poppins.variable} ${jost.variable} ${dmSans.variable}  bg-secondary`}>
 
         <ThemeProvider
           attribute="class"
@@ -66,6 +66,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
+
           {children}
           <Toaster />
         </ThemeProvider>
