@@ -1,11 +1,11 @@
 import React from 'react'
 
-function InfoSection() {
+function PreFooter() {
   return (
     <div>
-      
+      hello
     </div>
   )
 }
 
-export default InfoSection
+export default PreFooter
