@@ -1,5 +1,7 @@
 import axios from "axios"
 
+import { nanoid } from "nanoid";
+
 export async function getExistingShape(roomId: string, sharedKey: string) {
     
     try {

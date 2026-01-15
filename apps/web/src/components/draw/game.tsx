@@ -1,5 +1,9 @@
 import { Tool } from "../canvas/canvas";
 import { getExistingShape } from "./http";
+import { TextBox } from "./text";
+
+
+
 export type Shape =
   | {
     type: "rect";
@@ -8,10 +12,12 @@ export type Shape =
     width: number;
     height: number;
     id?: number;
+    
   }
   | {
     type: "elip";
     centerX: number;
+
     centerY: number;
     radiusX: number;
     radiusY: number;
@@ -20,6 +26,7 @@ export type Shape =
   | {
     type: "line";
     startX: number;
+  
     startY: number;
     endX: number;
     endY: number;
@@ -29,6 +36,7 @@ export type Shape =
     type: "pencil";
     pencilCoords: Array<{ x: number; y: number }>;
     id?: number;
+  
   }
   | {
     type: "text";
@@ -37,14 +45,15 @@ export type Shape =
     content: string;
     id?: number;
     width: number;
-    nol: number | 1;
+    nol: number;
+    
   }
   | {
     type: "cursor";
-    id?: number;
-  }
+    id?: number;  }
   | {
     type: "grab";
+
     id?: number;
   };
 
@@ -81,6 +90,7 @@ export class Game {
   private scale: number;
 
   private clipboard: Shape | null;
+  private isLocked: boolean;
 
   private savePanTimeout: number | undefined;
 
@@ -91,14 +101,15 @@ export class Game {
   onPanChange: ((status: boolean) => void) | null = null;
 
 
-  private isSelecting: boolean;
-  private selectedShape: Shape | null;
+  isSelecting: boolean;
+  selectedShape: Shape | null;
   private canvasBgColor: string;
   private canvasStrokeColor: string;
   private lastScale: number;
   private canvasSelectorStroke: string;
 
-  private detectedShape: Shape | null;
+  detectedShape: Shape | null;
+  activeTextBox: TextBox | undefined;
   private canvasSelectorStrokeWidth: number;
   private canvasStrokeWidth: number;
   private canvasFontType: string;
@@ -119,6 +130,8 @@ export class Game {
   private canvasPreviewStrokeColor: string;
   private canvasPreviewStrokeWidth: number;
 
+  private canvasFontSize: number;
+  private canvasFontVerticalOffset: number;
   private lastMouseX = 0;
   private lastMouseY = 0;
   private lastMouseShapeX = 0;
@@ -147,11 +160,14 @@ export class Game {
     this.liveMouseX = 0;
     this.liveMouseY = 0;
     this.isWriting = false;
+    this.canvasFontSize = 80;
+    this.canvasFontVerticalOffset = 8;
 
     this.existingShape = []
     this.panX = 0;
     this.panY = 0;
     this.scale = 1;
+    this.isLocked = false
     this.clicked = false;
 
     this.selectedShape = null;
@@ -173,8 +189,7 @@ export class Game {
       this.canvasBgColor = "oklch(0.1800 0 0)"; 
       this.canvasStrokeColor = "oklch(0.9185 0.0257 285.8834)"; 
       this.canvasStrokeWidth = 5;
-
-      this.canvasFontType = `20px "Finger Paint"`;
+      this.canvasFontType = "Finger Paint"
       this.canvasFontColor = "oklch(0.9185 0.0257 285.8834)"; 
     } else {
     
@@ -185,7 +200,7 @@ export class Game {
       this.canvasStrokeColor = "oklch(0.1743 0.0227 283.7998)"; 
       this.canvasStrokeWidth = 5;
 
-      this.canvasFontType = `20px "Finger Paint"`;
+      this.canvasFontType = "Finger Paint"; 
       this.canvasFontColor = "oklch(0.1743 0.0227 283.7998)"; 
     }
 
@@ -306,10 +321,13 @@ export class Game {
   }
 
   initMouseHandlers() {
+    this.canvas.addEventListener("dblclick", this.doubleClickHandler)
+  
     this.canvas.addEventListener("pointerdown", this.pointDownHandler)
     window.addEventListener("pointermove", this.pointMoveHandler)
     window.addEventListener("pointerup", this.pointUpHandler)
     window.addEventListener("keydown", this.keyDownHandler)
+    
   }
 
 
@@ -386,6 +404,7 @@ export class Game {
       passive: false,
     } as AddEventListenerOptions);
 
+    this.canvas.removeEventListener("dblclick", this.doubleClickHandler);
     window.removeEventListener("keydown", this.keyDownHandler);
   }
   updateCanvasRect = () => {
@@ -413,7 +432,6 @@ export class Game {
     const viewportBottom =
       viewportTop + this.canvas.height / this.scale + margin;
 
-    // Check bounds based on shape type
     switch (shape.type) {
       case "rect":
         return (
@@ -508,14 +526,17 @@ export class Game {
       this.ctx.closePath();
       this.ctx.stroke();
     } else if (shape.type === "text") {
-      const fontSize = 20;
+     
+      const fontSize = this.canvasFontSize;
+      const lineHeight = 1.2 * fontSize;
+      const offset = this.canvasFontVerticalOffset;
 
-      const shapeArr = shape.content.split(/\r?\n/);
-      for (let i = 0; i < shapeArr.length; i++) {
+      const lines = shape.content.split(/\r?\n/);
+      for (let i = 0; i < lines.length; i++) {
         this.ctx.fillText(
-          shapeArr[i] ?? '',
+          lines[i]!,
           shape.x,
-          shape.y + fontSize + 8 + i * 24,
+          shape.y + fontSize + offset + i * lineHeight,
         );
       }
     } else if (shape.type === "pencil") {
@@ -611,7 +632,7 @@ export class Game {
 
     this.ctx.strokeStyle = this.canvasStrokeColor;
     this.ctx.lineWidth = this.canvasStrokeWidth;
-    this.ctx.font = this.canvasFontType;
+    this.ctx.font = `${this.canvasFontSize}px ${this.canvasFontType}`;
     this.ctx.fillStyle = this.canvasFontColor;
 
     this.existingShape.forEach((shape) => {
@@ -709,13 +730,20 @@ export class Game {
         const H = 4;
         this.selectorShape(X, Y, W, H);
       }
-    } else if (shape.type === "text") {
+    }
+    
+    
+    else if (shape.type === "text") {
+      const fontSize = this.canvasFontSize;
+      const lineHeight = 1.2 * fontSize;
+      const offset = this.canvasFontVerticalOffset;
       const X = shape.x;
-      const Y = shape.y + 8;
+      const Y = shape.y + offset;
       const W = shape.width || 150;
-      const H = (shape.nol | 1) * 24 + 8;
+      const H = shape.nol * lineHeight + offset;
       this.selectorShape(X, Y, W, H);
-    } else if (shape.type === "pencil") {
+    }
+    else if (shape.type === "pencil") {
       const len = shape.pencilCoords.length;
       const first = shape.pencilCoords[0];
 
@@ -844,6 +872,9 @@ export class Game {
       this.render();
     }
 
+    if (this.onPanChange) {
+      this.onPanChange(true);
+    }
 
 
     if (this.selectedTool === "grab") {
@@ -858,6 +889,9 @@ export class Game {
       this.isDrawing = true;
       this.pencilCoords = [{ x: wordCoordinates.x, y: wordCoordinates.y }];
     }
+
+
+
   }
 
 
@@ -919,6 +953,22 @@ export class Game {
     } else if (shape.type === 'line') {
 
       return this.lineValidate(x, y, shape.startX, shape.startY, shape.endX, shape.endY);
+    }
+    else if (shape.type === "text") {
+      const textWidth = shape.width || 150;
+      const nol = shape.nol || 1;
+      const offset = this.canvasFontVerticalOffset;
+      const lineHeight = 1.2 * this.canvasFontSize;
+
+      // tolerance in pixels
+      const tol = 12 / this.scale;
+
+      const sx = shape.x - tol;
+      const sy = shape.y + offset - tol;
+      const ex = shape.x + textWidth + tol;
+      const ey = shape.y + nol * lineHeight + offset + tol;
+
+      return sx <= x && x <= ex && sy <= y && y <= ey;
     } else if (shape.type === 'pencil') {
       //loop through all and call line validate for each alernate point
       const len = shape.pencilCoords.length;
@@ -1211,6 +1261,23 @@ export class Game {
         }
       }
     }
+    else if (this.selectedTool === "text") {
+      this.activeTextBox = new TextBox(
+        e.clientX,
+        e.clientY,
+        worldCoords.x,
+        worldCoords.y,
+        this.ctx,
+        this.scale,
+        this,
+        "#ffffff",
+        3,
+        80,
+        this.dpr,
+      );
+      return;
+    }
+      
     else if (this.selectedTool === 'line') {
 
       const distance = Math.sqrt(width * width + height * height);
@@ -1271,16 +1338,17 @@ export class Game {
 
 
     if (shape) {
+      //this.existingShapes.push(shape);
       this.socket?.send(
         JSON.stringify({
           type: "chat_insert",
           message: JSON.stringify(shape),
-         sharedKey: this.sharedKey,
           roomId: this.roomId,
-        })
-      )
-      console.log("sent rect shape")
+        }),
+      );
+
       this.setTool("cursor");
+
       if (this.onToolChange) {
         this.onToolChange("cursor");
       }
@@ -1289,10 +1357,30 @@ export class Game {
     if (this.onPanChange) {
       this.onPanChange(false);
     }
-
-
   }
 
+
+
+
+  doubleClickHandler = (e: MouseEvent) => {
+    if (this.selectedTool === "cursor" && !this.isSelecting) {
+      const worldCoords = this.getActualCoord(e.clientX, e.clientY);
+      this.activeTextBox = new TextBox(
+        e.clientX,
+        e.clientY,
+        worldCoords.x,
+        worldCoords.y,
+        this.ctx,
+        this.scale,
+        this,
+        "#ffffff",
+        3,
+        80,
+      
+        this.dpr,
+      );
+    }
+  };
   difference(s1: Shape, s2: Shape) {
     //means if the shape is same shape or not 
     if (s1.id === s2.id) {
@@ -1501,7 +1589,6 @@ export class Game {
 
 
 
-  // Inside your Game class in game.ts
   applyAiActions(actions: any[]) {
     actions.forEach(action => {
       if (action.op === 'insert') {

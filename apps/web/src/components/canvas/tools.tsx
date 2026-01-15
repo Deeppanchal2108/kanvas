@@ -9,7 +9,8 @@ import {
     RectangleHorizontal,
     MousePointer,
     Share2,
-    SquarePen
+    SquarePen,
+    Heading 
 } from "lucide-react";
 import ShareBtn from "./share-btn";
 import { Button } from "../ui/button";
@@ -62,7 +63,7 @@ export interface Room{
 
     return (
         <div
-            className={`flex flex-row bg-sidebar-accent  h-15 w-[398px] rounded-[12px] mt-4 items-center justify-around cursor-pointer px-1 font-outfit`}
+            className={`flex flex-row bg-sidebar-accent  h-15 w-[410px] rounded-[12px] mt-4 items-center justify-around cursor-pointer px-1 font-outfit`}
         >
             <Button
                 variant="ghost"
@@ -151,7 +152,19 @@ export interface Room{
                     </div>
                 </div>
             </Button>
-
+            <Button
+                variant="ghost"
+                className={`${baseBtn} hover:!bg-primary/30 ${selectedTool === "text" ? "bg-primary/30 " : ""
+                    }`}
+                onClick={() => select("text")}
+            >
+                <div className="relative">
+                    <Heading width={16} height={16} strokeWidth={2} />
+                    <div className="absolute top-3 left-3 text-[10px] leading-none px-1 rounded text-foreground">
+                        7
+                    </div>
+                </div>
+            </Button>
             <div className="w-px h-10 bg-primary/30 mx-2" />
             <ShareBtn room={room!} />
 
