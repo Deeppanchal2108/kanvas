@@ -5,9 +5,10 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Ellipsis, PencilLine, Trash } from "lucide-react"
+import { Ellipsis, PencilLine, Trash , Edit } from "lucide-react"
 import React from "react"
-import { useState } from "react"
+
+import { useState , useRef } from "react"
 
 import DeleteDialog from "./delete-dialog"
 import RenameDialog from "./rename-dialog"
@@ -15,19 +16,24 @@ import api from "@/lib/api"
 import { toast } from "sonner"
 
 import { useRouter } from "next/navigation"
+import { Input } from "./ui/input"
 
 function RoomDropdownMenu({
     slug,
     id,
+    setImageUrl 
 }: {
     slug: string
-    id: string
+        id: string
+        setImageUrl: (url: string) => void
     }) {
     const router = useRouter()
 
     const [deleteOpen, setDeleteOpen] = useState(false)
     const [renameOpen, setRenameOpen] = useState(false)
-    const [loading , setLoading]=useState(false)
+    const [loading, setLoading] = useState(false)
+    
+    const fileInputRef = useRef<HTMLInputElement | null>(null)
     const handleDelete = async () => {
         try {
             setLoading(true)
@@ -68,14 +74,67 @@ function RoomDropdownMenu({
         }
     }
 
+
+    const handleThumbnailChange = async (
+        e: React.ChangeEvent<HTMLInputElement>
+    ) => {
+        const file = e.target.files?.[0]
+        if (!file) return
+
+        try {
+            setLoading(true)
+
+            const formData = new FormData()
+            formData.append("file", file)
+
+            const uploadRes = await api.post("/upload", formData)
+
+            const { secure_url } = uploadRes.data
+
+            await api.patch(`/user/room/${id}`, {
+                imageUrl: secure_url,
+            })
+
+            setImageUrl(secure_url)
+
+
+            toast.success("Thumbnail updated")
+
+        } catch (error: any) {
+            console.log(error )
+            toast.error("Failed to update thumbnail")
+        } finally {
+            setLoading(false)
+            if (fileInputRef.current) {
+                fileInputRef.current.value = "" 
+            }
+        }
+    }
+
     return (
         <>
+            <Input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                hidden
+                onChange={handleThumbnailChange}
+            />
             <DropdownMenu>
                 <DropdownMenuTrigger>
                     <Ellipsis className="cursor-pointer" />
                 </DropdownMenuTrigger>
 
                 <DropdownMenuContent className="font-outfit">
+                    <DropdownMenuItem
+                        onClick={() => fileInputRef.current?.click()}
+                        className="flex items-center gap-4"
+                        disabled={loading}
+                    
+                    >
+                        <Edit className="h-4 w-4" />
+                        Edit thumbnail
+                    </DropdownMenuItem>
                     <DropdownMenuItem
                         onClick={() => setRenameOpen(true)}
                         className="flex items-center gap-4"

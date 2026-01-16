@@ -1,4 +1,4 @@
-// room-card.tsx (Server Component)
+
 import React from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -7,7 +7,7 @@ import { formatRelativeDate } from '@/lib/date'
 
 import StarButton from './star-button'
 import RoomDropdownMenu from './room-dropdown-menu'
-
+import { useState } from 'react'
 
 interface RoomCardProps {
   id: string
@@ -26,6 +26,8 @@ function RoomCard({
   updatedAt,
   isStarred = false,
 }: RoomCardProps) {
+  const [image, setImageUrl] = useState(imageUrl)
+
   return (
     <div
       className="
@@ -40,9 +42,9 @@ function RoomCard({
     >
       <Link href={`/canvas/${id}`} className="block">
         <div className="relative h-[220px] bg-neutral-800 rounded-xl overflow-hidden">
-          {imageUrl ? (
+          {image ? (
             <Image
-              src={imageUrl}
+              src={image}
               alt={slug}
               fill
               className="object-cover transition-transform duration-300 group-hover:scale-105"
@@ -71,7 +73,7 @@ function RoomCard({
             {slug}
           </h3>
           <div className='mr-3 rounded-4xl bg-transparent hover:cursor-pointer ' >
-            <RoomDropdownMenu slug={slug} id={id} />
+            <RoomDropdownMenu slug={slug} id={id} setImageUrl={setImageUrl} />
           </div>
                         </div>
      

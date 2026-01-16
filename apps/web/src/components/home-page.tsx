@@ -16,7 +16,6 @@ import  SelectVisibility  from './select-visibility'
   createdAt: string
   updatedAt: string
    updatedAtTs: number
-
    isStarred?: boolean 
   roomKey: string
   imageUrl: string
@@ -44,7 +43,7 @@ function HomePage() {
           updatedAt: room.updatedAt,
           updatedAtTs: new Date(room.updatedAt).getTime(), 
           roomKey: room.key,
-          imageUrl: '/image.png',
+          imageUrl: room.imageUrl || '/image.png',
           isStarred: room.isStarred || false, 
         }))
 

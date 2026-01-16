@@ -309,6 +309,7 @@ app.get("/api/user/rooms", middleware, async (req, res) => {
                 slug: true,
                 createdAt: true,
                 updatedAt: true,
+                imageUrl:true,
             star:true,
               key:true
             }
@@ -328,6 +329,7 @@ app.get("/api/user/rooms", middleware, async (req, res) => {
             createdAt: room.createdAt,
             updatedAt: room.updatedAt,
             key: room.key,
+            imageUrl: room.imageUrl,
             isStarred: !!room.star, 
         }))
 
@@ -595,40 +597,55 @@ app.delete("/api/user/room/:roomId", middleware, async (req, res) => {
     }
 })
 
-
-
 app.patch("/api/user/room/:roomId", middleware, async (req, res) => {
     const authreq = req as AuthRequest
     const userId = authreq.userId!
     const roomId = Number(req.params.roomId)
-    const { slug } = req.body
+
+    const { slug, imageUrl  } = req.body
 
     if (isNaN(roomId)) {
         return res.status(400).json({ message: "Invalid room id" })
     }
 
-    if (!slug || typeof slug !== "string" || !slug.trim()) {
-        return res.status(400).json({ message: "Room name is required" })
+    if (!slug && !imageUrl) {
+        return res.status(400).json({
+            message: "Nothing to update",
+        })
+    }
+
+    if (slug && (typeof slug !== "string" || !slug.trim())) {
+        return res.status(400).json({
+            message: "Room name is invalid",
+        })
+    }
+
+    if (imageUrl && typeof imageUrl !== "string") {
+        return res.status(400).json({
+            message: "Invalid thumbnail URL",
+        })
     }
 
     try {
         const room = await prisma.room.update({
             where: {
                 id: roomId,
-                adminId: userId, 
+                adminId: userId,
             },
             data: {
-                slug: slug.trim(),
+                ...(slug && { slug: slug.trim() }),
+                ...(imageUrl && { imageUrl }),
             },
         })
 
         return res.status(200).json({
-            message: "Room renamed successfully",
+            message: "Room updated successfully",
             room,
         })
     } catch (error: any) {
       
-        console.error("Error renaming room:", error)
+
+        console.error("Error updating room:", error)
         return res.status(500).json({ message: "Internal Server Error!" })
     }
 })

@@ -10,7 +10,7 @@ import PopUpJoinRoom from './popup-join'
 function JoinPage() {
     const router = useRouter()
     const [isPopupOpen, setIsPopupOpen] = useState(false)
-    const [sharedKey, setSharedKey] = useState('')
+
     const [isLoading, setIsLoading] = useState(false)
 
 

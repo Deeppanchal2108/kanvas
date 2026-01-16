@@ -1,3 +1,4 @@
+
 import HomePage from "@/components/home-page"
 import RoomCard from "@/components/room-card"
 export default function Dashboard() {
