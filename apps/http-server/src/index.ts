@@ -565,6 +565,74 @@ app.post("/api/ai", async (req, res) => {
 });
 
 
+app.delete("/api/user/room/:roomId", middleware, async (req, res) => {
+    const authreq = req as AuthRequest
+    const userId = authreq.userId!
+    const roomId = Number(req.params.roomId)
+
+    if (isNaN(roomId)) {
+        return res.status(400).json({ message: "Invalid room id" })
+    }
+
+    try {
+        const room = await prisma.room.delete({
+            where: {
+                id: roomId,
+                adminId: userId, 
+            },
+        })
+
+        return res.status(200).json({
+            message: "Room deleted successfully",
+            room,
+        })
+    } catch (error: any) {
+        
+
+        console.error("Error deleting room:", error)
+        return res.status(500).json({ message: "Internal Server Error!" })
+    }
+})
+
+
+
+app.patch("/api/user/room/:roomId", middleware, async (req, res) => {
+    const authreq = req as AuthRequest
+    const userId = authreq.userId!
+    const roomId = Number(req.params.roomId)
+    const { slug } = req.body
+
+    if (isNaN(roomId)) {
+        return res.status(400).json({ message: "Invalid room id" })
+    }
+
+    if (!slug || typeof slug !== "string" || !slug.trim()) {
+        return res.status(400).json({ message: "Room name is required" })
+    }
+
+    try {
+        const room = await prisma.room.update({
+            where: {
+                id: roomId,
+                adminId: userId, 
+            },
+            data: {
+                slug: slug.trim(),
+            },
+        })
+
+        return res.status(200).json({
+            message: "Room renamed successfully",
+            room,
+        })
+    } catch (error: any) {
+      
+        console.error("Error renaming room:", error)
+        return res.status(500).json({ message: "Internal Server Error!" })
+    }
+})
+
+
 app.listen(3001, () => {
     console.log('HTTP server is running on http://localhost:3001');
 });

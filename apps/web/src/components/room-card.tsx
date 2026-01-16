@@ -4,7 +4,10 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { Badge } from './ui/badge'
 import { formatRelativeDate } from '@/lib/date'
+
 import StarButton from './star-button'
+import RoomDropdownMenu from './room-dropdown-menu'
+
 
 interface RoomCardProps {
   id: string
@@ -53,17 +56,25 @@ function RoomCard({
       <StarButton roomId={id} initialStarred={isStarred} />
 
       <div className="p-3 px-1">
-        <h3
-          className="
+
+        <div className='
+                        flex items-center justify-between'>
+          <h3
+            className="
                         text-[15px]
                         font-medium
                         text-foreground
                         truncate
                         tracking-tight
                     "
-        >
-          {slug}
-        </h3>
+          >
+            {slug}
+          </h3>
+          <div className='mr-3 rounded-4xl bg-transparent hover:cursor-pointer ' >
+            <RoomDropdownMenu slug={slug} id={id} />
+          </div>
+                        </div>
+     
 
         <div
           className="
