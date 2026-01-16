@@ -9,6 +9,7 @@ import { prisma } from '@repo/db/client';
 import { UserSchema, SignInSchema, CreateRoomSchema } from '@repo/common/types';
 import cors from 'cors'
 import cookieParser from "cookie-parser";
+import upload from './lib/upload';
 import { runCanvasAgent } from './ai/llm';
 
 const JWT_SECRET = "jwt_secret_hardcoded";
@@ -631,6 +632,25 @@ app.patch("/api/user/room/:roomId", middleware, async (req, res) => {
         return res.status(500).json({ message: "Internal Server Error!" })
     }
 })
+
+
+app.post(
+        "/api/upload",
+        upload.single("file"),
+        async (req, res) => {
+            try {
+                const file = req.file as any
+
+                return res.status(200).json({
+                    secure_url: file.path,     
+                    public_id: file.filename,  
+                })
+            } catch (error) {
+                console.error("Upload error:", error)
+                return res.status(500).json({ message: "Upload failed" })
+            }
+        }
+    )
 
 
 app.listen(3001, () => {
