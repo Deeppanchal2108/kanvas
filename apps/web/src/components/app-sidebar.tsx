@@ -67,10 +67,10 @@ export function AppSidebar() {
     }
 
     return (
-        <Sidebar className="sidebar-gradient border-r border-sidebar-border pt ">
+        <Sidebar className="sidebar-gradient border-r border-sidebar-border pt font-poppins ">
             <SidebarHeader className="px-5 py-4 border-b border-sidebar-border">
                 <Link href="/" className="flex items-center gap-2 group">
-                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center shadow-md group-hover:shadow-lg transition-shadow">
+                    <div className="w-8 h-8 rounded-lg  flex items-center justify-center shadow-md group-hover:shadow-lg transition-shadow">
                         <Layers2 className="w-5 h-5 text-white" />
                     </div>
                     <span className="text-xl font-bold text-sidebar-foreground font-poppins">

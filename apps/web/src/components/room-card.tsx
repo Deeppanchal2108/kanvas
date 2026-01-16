@@ -27,6 +27,7 @@ function RoomCard({
   isStarred = false,
 }: RoomCardProps) {
   const [image, setImageUrl] = useState(imageUrl)
+  const [name , setName ]=useState(slug)
 
   return (
     <div
@@ -70,10 +71,10 @@ function RoomCard({
                         tracking-tight
                     "
           >
-            {slug}
+            {name}
           </h3>
           <div className='mr-3 rounded-4xl bg-transparent hover:cursor-pointer ' >
-            <RoomDropdownMenu slug={slug} id={id} setImageUrl={setImageUrl} />
+            <RoomDropdownMenu slug={name} setName={setName} id={id} setImageUrl={setImageUrl} />
           </div>
                         </div>
      

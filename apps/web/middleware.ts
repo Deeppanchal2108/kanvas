@@ -10,12 +10,11 @@ export default async function middleware(req:NextRequest) {
     const { pathname } = req.nextUrl
 
     const authHeader = req.cookies.get("_secure")?.value;
-    console.log("Auth Header:", authHeader);
+    // console.log("Auth Header:", authHeader);
     let token = authHeader;
 
 
 
-    // token ='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI5ZDIyMWY1YS05OTJhLTQ0NDAtYTM3Ni04NTBiZDRjNmZlZjQiLCJpYXQiOjE3NjQ4NjEyNTMsImV4cCI6MTc2NTQ2NjA1M30.CrLo-gBzpV2jq7vtJEY9-0s6RCzQE-YWSg9nNyfXagE'
 
     let isAuthenticated = false;
 
@@ -31,7 +30,7 @@ export default async function middleware(req:NextRequest) {
         // }
     }
 
-    console.log("Middleware running for path:", pathname, "Authenticated:", isAuthenticated);
+    // console.log("Middleware running for path:", pathname, "Authenticated:", isAuthenticated);
     if (pathname === "/ws-path") {
         if (!isAuthenticated) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

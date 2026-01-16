@@ -28,14 +28,17 @@ function HomePage() {
   const [visibility, setVisibility] =
     useState<'all' | 'public' | 'private'>('all')
 
+  const BANNERS = ['/banner1.png', '/banner2.png', '/banner3.png'];
+
+  const getRandomBanner = () => BANNERS[Math.floor(Math.random() * BANNERS.length)];
+
   useEffect(() => {
     const getRooms = async () => {
       try {
         const res = await api.get('/user/rooms')
 
-        console.log ( "here are rooms ", res.data.rooms)
 
-        const mappedRooms: Room[] = res.data.rooms.map((room: any) => ({
+        const mappedRooms: Room[] =  res.data.rooms.map((room: any) => ({
           id: room.id,
           slug: room.slug,
           sharedType: room.sharedType,
@@ -43,7 +46,7 @@ function HomePage() {
           updatedAt: room.updatedAt,
           updatedAtTs: new Date(room.updatedAt).getTime(), 
           roomKey: room.key,
-          imageUrl: room.imageUrl || '/image.png',
+          imageUrl: room.imageUrl || getRandomBanner(),
           isStarred: room.isStarred || false, 
         }))
 

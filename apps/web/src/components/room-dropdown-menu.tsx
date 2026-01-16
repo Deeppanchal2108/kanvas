@@ -21,11 +21,13 @@ import { Input } from "./ui/input"
 function RoomDropdownMenu({
     slug,
     id,
-    setImageUrl 
+    setImageUrl ,
+    setName
 }: {
     slug: string
         id: string
         setImageUrl: (url: string) => void
+        setName :(name :string )=>void 
     }) {
     const router = useRouter()
 
@@ -34,6 +36,7 @@ function RoomDropdownMenu({
     const [loading, setLoading] = useState(false)
     
     const fileInputRef = useRef<HTMLInputElement | null>(null)
+    
     const handleDelete = async () => {
         try {
             setLoading(true)
@@ -61,6 +64,7 @@ function RoomDropdownMenu({
                 slug: newName,
             })
 
+            setName(newName)
             toast.success("Room renamed successfully")
             setRenameOpen(false)
 

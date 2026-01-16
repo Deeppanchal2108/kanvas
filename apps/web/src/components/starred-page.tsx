@@ -11,6 +11,11 @@ function StarredPage() {
     const [rooms, setRooms] = useState<Room[]>([])
     const [sort, setSort] = useState<'newest' | 'oldest'>('newest')
 
+    const BANNERS = ['/banner1.png', '/banner2.png', '/banner3.png'];
+
+    const getRandomBanner = () => BANNERS[Math.floor(Math.random() * BANNERS.length)];
+
+
     useEffect(() => {
         const getStarredRooms = async () => {
             try {
@@ -24,7 +29,7 @@ function StarredPage() {
                     updatedAt: room.updatedAt,
                     updatedAtTs: new Date(room.updatedAt).getTime(),
                     roomKey: room.key,
-                    imageUrl: room.imageUrl || '/image.png',
+                    imageUrl: room.imageUrl || getRandomBanner(),
                     isStarred: true, 
                 }))
 

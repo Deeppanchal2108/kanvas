@@ -1363,7 +1363,11 @@ export class Game {
 
 
   doubleClickHandler = (e: MouseEvent) => {
-    if (this.selectedTool === "cursor" && !this.isSelecting) {
+    if (this.selectedTool === "cursor" && !this.isSelecting && !this.isWriting) {
+
+      this.selectedTool = "text";
+      this.onToolChange?.("text"); 
+
       const worldCoords = this.getActualCoord(e.clientX, e.clientY);
       this.activeTextBox = new TextBox(
         e.clientX,

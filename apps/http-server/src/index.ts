@@ -12,6 +12,13 @@ import cookieParser from "cookie-parser";
 import upload from './lib/upload';
 import { runCanvasAgent } from './ai/llm';
 
+import dotenv from "dotenv"
+dotenv.config()
+
+
+import passport, { use } from "passport"
+import { Strategy as GoogleStrategy } from "passport-google-oauth20";
+
 const JWT_SECRET = "jwt_secret_hardcoded";
 const app = express();
 app.use(express.json());
@@ -23,6 +30,8 @@ app.use(cors({
 
 app.use(cookieParser());
 
+app.use(passport.initialize());
+
 
 
 const cookieConfig = {
@@ -33,7 +42,7 @@ const cookieConfig = {
 };
 
 
-function generateRandomSecureString(length: number):string {
+function generateRandomSecureString(length: number): string {
     const array = new Uint8Array(length);
     crypto.getRandomValues(array);
     return Array.from(array, (byte) => byte.toString(36))
@@ -105,16 +114,33 @@ app.post('/api/auth/login', async (req, res) => {
     try {
 
         //checking if user exists and password matches
-        const { email, password } = result.data;
+        const { email } = result.data;
         const user = await prisma.user.findUnique({
-            where: { email }
+            where: { email },
+            select: {
+                id: true,
+                email: true,
+                name: true,
+                password: true,
+                googleId: true
+            },
         });
 
         if (!user) {
             return res.status(400).json({ message: "User doesn't exist" })
         }
 
-        const isPasswordValid = await bcrypt.compare(password, user.password);
+        if (user.googleId) {
+            return res.status(400).json({
+                message: "Use Google Sign-In",
+            });
+        }
+
+        const isPasswordValid = await bcrypt.compare(
+            result.data.password,
+            user.password!,
+        );
+
 
         if (!isPasswordValid) {
             return res.status(400).json({ message: "Invalid email or password" })
@@ -128,7 +154,7 @@ app.post('/api/auth/login', async (req, res) => {
         // );
 
 
-        const refreshToken = jwt.sign(
+        const token = jwt.sign(
             { userId },
             JWT_SECRET,
             { expiresIn: "4d" }
@@ -141,7 +167,7 @@ app.post('/api/auth/login', async (req, res) => {
         //     data: { refreshToken: hashedRt } 
         // });
 
-        res.status(200).cookie("_secure", refreshToken, cookieConfig).json({ message: "Login successfull ", name : user.name})
+        res.status(200).cookie("_secure", token, cookieConfig).json({ message: "Login successfull ", name: user.name })
     } catch (error) {
 
         return res.status(500).json({ message: "Internal server error" })
@@ -150,59 +176,160 @@ app.post('/api/auth/login', async (req, res) => {
 })
 
 
-app.post('/api/auth/refresh', async (req, res) => {
-    const refreshToken = req.cookies._secure;
-    if (!refreshToken) return res.status(401).json({ message: "No refresh token" });
+
+app.get(
+    "/api/auth/google",
+    passport.authenticate("google", { scope: ["profile", "email"] }),
+);
 
 
-    try {
-        const payload = jwt.verify(refreshToken, JWT_SECRET);
+
+passport.use(
+    new GoogleStrategy(
+        {
+            clientID: process.env.GOOGLE_CLIENT_ID!,
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+            callbackURL: `http://localhost:3001/auth/google/return`,
+            scope: ["profile", "email"],
+        },
+        async (accessToken, refreshToken, profile, done) => {
+            try {
+                // Check if user exists in database
+                const userEmail = profile.emails && profile.emails[0]?.value;
+
+                if (!userEmail) {
+                    return done(new Error("No email found in Google profile"), undefined);
+                }
+
+                let user = await prisma.user.findUnique({
+                    where: {
+                        email: userEmail,
+                    },
+                });
+
+                if (!user) {
+                    // Create new user if they don't exist
+                    user = await prisma.user.create({
+                        data: {
+                            email: userEmail,
+                            name: profile.displayName || "Google User",
+                            password: await bcrypt.hash(
+                                Math.random().toString(36).slice(-10),
+                                10,
+                            ),
+                            googleId: profile.id,
+                        },
+                    });
+                } else if (!user.googleId) {
+                    // If user exists but doesn't have googleId, update their record
+                    user = await prisma.user.update({
+                        where: { id: user.id },
+                        data: { googleId: profile.id },
+                    });
+                }
+
+                return done(null, {
+                    id: user.id,
+                    email: user.email,
+
+                });
+            } catch (error) {
+                return done(error, undefined);
+            }
+        },
+    ),
+);
 
 
-        if (typeof payload !== "object" || !payload.userId) {
-            return res.status(401).json({ message: "Invalid refresh token" });
+app.get(
+    "/auth/google/return",
+    (req, res, next) => {
+        if (req.query.error) {
+            return res.redirect(`http://localhost:3000/sign-in`);
         }
+        passport.authenticate("google", {
+            session: false,
+            failureRedirect: `http://localhost:3000/sign-in`,
+        })(req, res, next);
+    },
+    (req, res) => {
+        try {
+            const user = req.user as { id: string; email: string; };
+            const token = jwt.sign(
+                { userId: user.id },
+                JWT_SECRET!,
+                { expiresIn: "4d" }
+            );
 
-        
-        const user = await prisma.user.findUnique({
-            where: { id: payload.userId }
-        });
 
-        if (!user || !user.refreshToken) {
-            return res.status(401).json({ message: "Invalid refresh token" });
+            res.cookie("_secure", token, cookieConfig);
+
+
+
+            res.redirect(`http://localhost:3000/dashboard`);
+        } catch (error) {
+            res.redirect(`http://localhost:3000/signin`);
         }
-
-        const valid = await bcrypt.compare(refreshToken, user.refreshToken);
-
-
-        if (!valid) return res.status(401).json({ message: "Invalid refresh token" });
+    },
+);
 
 
 
-        const newAccessToken = jwt.sign(
-            { userId: user.id },
-            JWT_SECRET,
-            { expiresIn: "15m" }
-        );
 
-        return res.json({ accessToken: newAccessToken , message : "Refresh access token successfull", name : user.name });
 
-    } catch (e) {
-        return res.status(401).json({ message: "Invalid refresh token" });
-    }
+// app.post('/api/auth/refresh', async (req, res) => {
+//     const refreshToken = req.cookies._secure;
+//     if (!refreshToken) return res.status(401).json({ message: "No refresh token" });
 
-})
+
+//     try {
+//         const payload = jwt.verify(refreshToken, JWT_SECRET);
+
+
+//         if (typeof payload !== "object" || !payload.userId) {
+//             return res.status(401).json({ message: "Invalid refresh token" });
+//         }
+
+
+//         const user = await prisma.user.findUnique({
+//             where: { id: payload.userId }
+//         });
+
+//         if (!user || !user.refreshToken) {
+//             return res.status(401).json({ message: "Invalid refresh token" });
+//         }
+
+//         const valid = await bcrypt.compare(refreshToken, user.refreshToken);
+
+
+//         if (!valid) return res.status(401).json({ message: "Invalid refresh token" });
+
+
+
+//         const newAccessToken = jwt.sign(
+//             { userId: user.id },
+//             JWT_SECRET,
+//             { expiresIn: "15m" }
+//         );
+
+//         return res.json({ accessToken: newAccessToken , message : "Refresh access token successfull", name : user.name });
+
+//     } catch (e) {
+//         return res.status(401).json({ message: "Invalid refresh token" });
+//     }
+
+// })
 
 
 app.post('/api/auth/logout', async (req, res) => {
 
     res.clearCookie('_secure', cookieConfig);
-  return res.json({ message: "Logout endpoint to be implemented" });
+    return res.json({ message: "Logout endpoint to be implemented" });
 
 })
 
 //create room route
-app.post("/api/user/room", middleware,async (req, res) => {
+app.post("/api/user/room", middleware, async (req, res) => {
     const authreq = req as AuthRequest;
     const result = CreateRoomSchema.safeParse(req.body);
     if (!result.success) {
@@ -213,24 +340,24 @@ app.post("/api/user/room", middleware,async (req, res) => {
     try {
         const { name } = result.data;
         const userId = authreq.userId!;
-       
-      const room = await  prisma.room.create({
-          data: {
-                
+
+        const room = await prisma.room.create({
+            data: {
+
                 slug: name,
                 adminId: userId,
-                key:generateRandomSecureString(16)
-          }
-          , select: {
-            id: true,
-            slug: true,
-            sharedType: true,
-            createdAt: true,
-            updatedAt: true,
-            key: true
-          }
+                key: generateRandomSecureString(16)
+            }
+            , select: {
+                id: true,
+                slug: true,
+                sharedType: true,
+                createdAt: true,
+                updatedAt: true,
+                key: true
+            }
         })
-        return res.status(200).json({ message: "Room created successfully" , room: room })
+        return res.status(200).json({ message: "Room created successfully", room: room })
     }
     catch (error) {
         console.log(error)
@@ -244,7 +371,7 @@ app.post("/api/user/room", middleware,async (req, res) => {
 app.get("/api/user/chat/:roomId", middleware, async (req, res) => {
 
     // console.log("in chat api",req.params.roomId, req.query.sharedKey)
-    const  roomId  = Number(req.params.roomId);
+    const roomId = Number(req.params.roomId);
 
     const authreq = req as AuthRequest;
     const sharedKey = req.query.sharedKey;
@@ -253,25 +380,25 @@ app.get("/api/user/chat/:roomId", middleware, async (req, res) => {
 
         const room = await prisma.room.findUnique({
             where: {
-                id:roomId
+                id: roomId
             }, select: {
                 adminId: true,
                 sharedType: true,
-                key:true
+                key: true
             }
         })
 
         if (!room) {
             return res.status(400).json({
-                message :"Room doesnot exists"
+                message: "Room doesnot exists"
             })
         }
 
         if ((sharedKey === room.key && room.sharedType === "public") || room.adminId === authreq.userId) {
-            
+
             const messages = await prisma.event.findMany({
                 where: {
-                    roomId:roomId
+                    roomId: roomId
                 },
                 orderBy: {
                     createdAt: "asc",
@@ -287,9 +414,9 @@ app.get("/api/user/chat/:roomId", middleware, async (req, res) => {
         else {
             res.status(403).json({ message: "Unauthorized Access!" });
         }
-        
+
     } catch (error) {
-        console.log("in chat error ",error)
+        console.log("in chat error ", error)
         res.status(500).json({ message: "Internal Server Error!" });
     }
 })
@@ -298,10 +425,11 @@ app.get("/api/user/chat/:roomId", middleware, async (req, res) => {
 app.get("/api/user/rooms", middleware, async (req, res) => {
     const authreq = req as AuthRequest
     const userId = authreq.userId
+    // console.log("USer id :", userId)
     try {
         const rooms = await prisma.room.findMany({
             where: {
-                adminId:userId
+                adminId: userId
             },
             select: {
                 sharedType: true,
@@ -309,19 +437,13 @@ app.get("/api/user/rooms", middleware, async (req, res) => {
                 slug: true,
                 createdAt: true,
                 updatedAt: true,
-                imageUrl:true,
-            star:true,
-              key:true
+                imageUrl: true,
+                star: true,
+                key: true
             }
         })
 
-        if (rooms.length === 0) {
-            return res.status(400).json(
-                {
-                message : "no rooms found"
-            }
-            )
-        }
+        // console.log("rooms :", rooms)
         const roomsWithStarred = rooms.map(room => ({
             id: room.id,
             slug: room.slug,
@@ -330,16 +452,14 @@ app.get("/api/user/rooms", middleware, async (req, res) => {
             updatedAt: room.updatedAt,
             key: room.key,
             imageUrl: room.imageUrl,
-            isStarred: !!room.star, 
+            isStarred: !!room.star,
         }))
 
         return res.status(200).json({ rooms: roomsWithStarred })
 
     } catch (error) {
-       return res.status(500).json({ message: "Internal Server Error!" });
+        return res.status(500).json({ message: "Internal Server Error!" });
     }
-
-    
 })
 
 //change visibility
@@ -393,12 +513,12 @@ app.get('/api/user/room/:roomId', middleware, async (req, res) => {
             where: {
                 id: roomId
             }
-            
+
         });
         if (!room) {
             return res.status(404).json({ message: "Room not found" });
         }
-       
+
         return res.status(200).json({ room });
     } catch (error) {
         console.error(error);
@@ -420,7 +540,7 @@ app.post("/api/user/join-room", middleware, async (req, res) => {
             },
             select: {
                 id: true,
-                sharedType: true, 
+                sharedType: true,
                 adminId: true,
                 key: true,
                 slug: true,
@@ -474,7 +594,7 @@ app.post("/api/user/rooms/:roomId/star", middleware, async (req, res) => {
             return res.status(400).json({ message: "Room already starred" });
         }
 
-        
+
         await prisma.starredRoom.create({
             data: {
                 userId,
@@ -581,7 +701,7 @@ app.delete("/api/user/room/:roomId", middleware, async (req, res) => {
         const room = await prisma.room.delete({
             where: {
                 id: roomId,
-                adminId: userId, 
+                adminId: userId,
             },
         })
 
@@ -590,7 +710,7 @@ app.delete("/api/user/room/:roomId", middleware, async (req, res) => {
             room,
         })
     } catch (error: any) {
-        
+
 
         console.error("Error deleting room:", error)
         return res.status(500).json({ message: "Internal Server Error!" })
@@ -602,7 +722,7 @@ app.patch("/api/user/room/:roomId", middleware, async (req, res) => {
     const userId = authreq.userId!
     const roomId = Number(req.params.roomId)
 
-    const { slug, imageUrl  } = req.body
+    const { slug, imageUrl } = req.body
 
     if (isNaN(roomId)) {
         return res.status(400).json({ message: "Invalid room id" })
@@ -643,7 +763,7 @@ app.patch("/api/user/room/:roomId", middleware, async (req, res) => {
             room,
         })
     } catch (error: any) {
-      
+
 
         console.error("Error updating room:", error)
         return res.status(500).json({ message: "Internal Server Error!" })
@@ -652,22 +772,22 @@ app.patch("/api/user/room/:roomId", middleware, async (req, res) => {
 
 
 app.post(
-        "/api/upload",
-        upload.single("file"),
-        async (req, res) => {
-            try {
-                const file = req.file as any
+    "/api/upload",
+    upload.single("file"),
+    async (req, res) => {
+        try {
+            const file = req.file as any
 
-                return res.status(200).json({
-                    secure_url: file.path,     
-                    public_id: file.filename,  
-                })
-            } catch (error) {
-                console.error("Upload error:", error)
-                return res.status(500).json({ message: "Upload failed" })
-            }
+            return res.status(200).json({
+                secure_url: file.path,
+                public_id: file.filename,
+            })
+        } catch (error) {
+            console.error("Upload error:", error)
+            return res.status(500).json({ message: "Upload failed" })
         }
-    )
+    }
+)
 
 
 app.listen(3001, () => {

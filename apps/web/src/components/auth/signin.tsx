@@ -39,11 +39,7 @@ function SignIn() {
 
             const data = response.data;
 
-            // Store access token
-            if (data.token) {
-                localStorage.setItem("accessToken", data.token);
-            }
-
+          
             toast.success(`Welcome back, ${data.name}!`);
 
             setEmail("");
