@@ -11,7 +11,6 @@ import { Switch } from '@/components/ui/switch'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
-import axios from 'axios'
 import { Room } from './tools'
 import { AxiosError } from 'axios'
 
@@ -37,7 +36,7 @@ function ShareBtn({room }:{
     useEffect(() => {
         if (room) {
             setIsPublic(room.sharedType === "public");
-            setLink(`http://localhost:3000/canvas/${room.id}?sharedKey=${room.key}`);
+            setLink(`${room.key}`);
         }
     }, [room]);
 
@@ -94,7 +93,7 @@ function ShareBtn({room }:{
                     </Button>
                 </PopoverTrigger>
 
-                <PopoverContent className="w-80 border-none mt-3 p-4">
+                <PopoverContent className="w-80 border-none mt-3 p-4 font-poppins">
                     <div className="space-y-6">
 
                         {/* <div>

@@ -189,7 +189,12 @@ export class Game {
       this.canvasBgColor = "oklch(0.1800 0 0)"; 
       this.canvasStrokeColor = "oklch(0.9185 0.0257 285.8834)"; 
       this.canvasStrokeWidth = 5;
-      this.canvasFontType = "Finger Paint"
+      this.canvasFontType =
+        `"Patrick Hand",
+   "Caveat",
+   "Finger Paint",
+   cursive`;
+
       this.canvasFontColor = "oklch(0.9185 0.0257 285.8834)"; 
     } else {
     
@@ -200,7 +205,12 @@ export class Game {
       this.canvasStrokeColor = "oklch(0.1743 0.0227 283.7998)"; 
       this.canvasStrokeWidth = 5;
 
-      this.canvasFontType = "Finger Paint"; 
+      this.canvasFontType =
+        `"Patrick Hand",
+   "Caveat",
+   "Finger Paint",
+   cursive`;
+
       this.canvasFontColor = "oklch(0.1743 0.0227 283.7998)"; 
     }
 

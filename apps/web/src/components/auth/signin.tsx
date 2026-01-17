@@ -67,7 +67,7 @@ function SignIn() {
     return (
         
             <div className="flex items-center justify-center bg-secondary pb-4 font-poppins">
-                <Card className="w-full max-w-sm bg-transparent shadow-none">
+            <Card className="w-full max-w-xs sm:max-w-sm bg-transparent shadow-none">
                     <CardContent className="space-y-4 px-0">
 
                         <div className="space-y-2">

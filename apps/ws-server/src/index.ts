@@ -392,6 +392,7 @@ wss.on("connection", (ws: WebSocket, request: Request) => {
                     type: "error",
                     message: "You must join the join before sending any messages"
                 }))
+                return
             }
 
 

@@ -77,7 +77,7 @@ function HomePage() {
   const onSubmit = async (name: string) => {
     try {
       const res = await api.post('/user/room', { name })
-      setRooms([...rooms, { id: res.data.room.id, slug: res.data.room.slug, sharedType: res.data.room.sharedType, createdAt: res.data.room.createdAt, updatedAt: res.data.room.updatedAt, updatedAtTs: new Date(res.data.room.updatedAt).getTime(), roomKey: res.data.room.roomKey, imageUrl: '/image.png' }])
+      setRooms([...rooms, { id: res.data.room.id, slug: res.data.room.slug, sharedType: res.data.room.sharedType, createdAt: res.data.room.createdAt, updatedAt: res.data.room.updatedAt, updatedAtTs: new Date(res.data.room.updatedAt).getTime(), roomKey: res.data.room.roomKey, imageUrl: res.data.room.imageUrl || getRandomBanner(), }])
       toast.success('Room created successfully')
      
     } catch (err) {

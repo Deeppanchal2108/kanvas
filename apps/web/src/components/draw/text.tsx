@@ -40,9 +40,12 @@ export class TextBox {
         this.textbox.style.border = "none";
         this.textbox.style.outline = "none";
         // this.textbox.style.color = `${themeDefault ? "white" : "black"}`;
-        this.textbox.style.fontWeight = "bold";
+        this.textbox.style.fontWeight = "";
         this.textbox.style.fontSize = `${fontSize * scale}px`;
-        this.textbox.style.fontFamily = "Finger Paint";
+        this.textbox.style.fontFamily = `"Patrick Hand",
+   "Caveat",
+   "Finger Paint",
+   cursive`
         // this.textbox.style.caretColor = `${themeDefault ? "white" : "black"}`;
         this.textbox.value = "";
         // this.textbox.placeholder = "Type here...";
@@ -62,7 +65,8 @@ export class TextBox {
 
             if (trimmedValue.length > 0) {
                 this.context.save();
-                this.context.font = `${fontSize}px "Finger Paint"`;
+                this.context.font = `${fontSize}px "Patrick Hand", "Finger Paint", cursive`;
+
                 let textWidth = 0;
                 this.context.fillStyle = color;
                 this.context.lineWidth = strokeWidth;

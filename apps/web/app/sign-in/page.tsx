@@ -20,7 +20,7 @@ function page() {
         </div>
       </Link>
       <Card className="w-full lg:w-1/2 flex items-center justify-center bg-secondary">
-        <CardContent className="w-full max-w-sm space-y-4 px-0">
+        <CardContent className="w-full max-w-xs sm:max-w-sm  space-y-4 px-0">
           <h1 className="text-2xl font-semibold text-center">Log in</h1>
 
           <div className="w-full max-w-md mx-auto pb-4">
