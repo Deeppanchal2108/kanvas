@@ -11,6 +11,7 @@ import cors from 'cors'
 import cookieParser from "cookie-parser";
 import upload from './lib/upload';
 import { runCanvasAgent } from './ai/llm';
+import { AgentError } from './ai/llm';
 
 import dotenv from "dotenv"
 dotenv.config()
@@ -683,11 +684,23 @@ app.post("/api/ai", async (req, res) => {
         res.status(200).json(output);
     } catch (err: any) {
         console.error(err);
-        res.status(400).json({
-            error: err.message ?? "Agent failed",
+
+        if (err instanceof AgentError) {
+            return res.status(200).json({
+                chatResponse: err.message,
+                actions: [],
+                errorCode: err.code,
+            });
+        }
+
+        return res.status(200).json({
+            chatResponse: "Something went wrong while processing your request.",
+            actions: [],
+            errorCode: "UNKNOWN_ERROR",
         });
     }
 });
+
 
 
 app.delete("/api/user/room/:roomId", middleware, async (req, res) => {

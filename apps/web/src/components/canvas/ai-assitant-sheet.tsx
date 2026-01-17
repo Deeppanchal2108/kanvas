@@ -22,12 +22,52 @@ interface Message {
 
 export function AIAssistantSheet({ game }: { game: any }) {
     const [messages, setMessages] = useState<Message[]>([
+        {
+            id: "init",
+            role: "assistant",
+            content:
+                "Hi 👋 I’m your AI assistant.\n\nYou can ask me to create shapes, organize the canvas, or modify existing elements. Try something like:\n• “Add a flow diagram”\n• “Align all boxes”\n• “Create a login wireframe”",
+            timestamp: new Date(),
+        },
         
     ])
     const [inputValue, setInputValue] = useState("")
     const [isOpen, setIsOpen] = useState(false)
     const [isLoading, setIsLoading] = useState(false);
     const scrollEndRef = useRef<HTMLDivElement>(null)
+
+
+
+
+    const scale = game?.scale || 1
+
+    const screenWidth =
+        game?.canvas?.width ??
+        (typeof window !== "undefined" ? window.innerWidth : 0)
+
+    const screenHeight =
+        game?.canvas?.height ??
+        (typeof window !== "undefined" ? window.innerHeight : 0)
+
+
+    const centerX =
+        (-(game?.panX || 0) + screenWidth / 2) / scale
+
+    const centerY =
+        (-(game?.panY || 0) + screenHeight / 2) / scale
+
+    const worldWidth = screenWidth / scale
+    const worldHeight = screenHeight / scale
+
+    const visibleBounds = {
+        minX: centerX - worldWidth / 2,
+        minY: centerY - worldHeight / 2,
+        maxX: centerX + worldWidth / 2,
+        maxY: centerY + worldHeight / 2,
+        width: worldWidth,
+        height: worldHeight,
+    }
+
 
     useEffect(() => {
         scrollEndRef.current?.scrollIntoView({ behavior: "smooth" })
@@ -46,7 +86,7 @@ export function AIAssistantSheet({ game }: { game: any }) {
         }));
 
         const userMsg: Message = {
-            id: Date.now().toString(),
+            id: crypto.randomUUID(),
             role: "user",
             content: userText,
             timestamp: new Date(),
@@ -56,18 +96,17 @@ export function AIAssistantSheet({ game }: { game: any }) {
         setIsLoading(true);
 
         try {
-
             const payload = {
                 userMessage: userText,
                 chatHistory: chatHistory,
                 existingShapes: game?.existingShape || [],
                 viewport: {
-                    centerX: (-(game?.panX || 0) + (game?.canvas?.width || 0) / 2) / (game?.scale || 1),
-                    centerY: (-(game?.panY || 0) + (game?.canvas?.height || 0) / 2) / (game?.scale || 1),
-                    width: game?.canvas?.width || window.innerWidth,
-                    height: game?.canvas?.height || window.innerHeight,
-                    scale: game?.scale || 1
+                    centerX,
+                    centerY,
+                    scale,
+                    visibleBounds
                 },
+
                 recentActions: [] 
             };
 
@@ -75,7 +114,7 @@ export function AIAssistantSheet({ game }: { game: any }) {
             const data = response.data || response;
 
             const aiMsg: Message = {
-                id: (Date.now() + 1).toString(),
+                id: crypto.randomUUID(),
                 role: "assistant",
                 content: data.chatResponse,
                 timestamp: new Date(),
@@ -84,6 +123,7 @@ export function AIAssistantSheet({ game }: { game: any }) {
             setMessages((prev) => [...prev, aiMsg]);
 
             if (data.actions && Array.isArray(data.actions)) {
+                console.log("into the if section : ", data.actions)
                 game.applyAiActions(data.actions);
             }
 

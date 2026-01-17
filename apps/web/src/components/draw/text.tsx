@@ -5,7 +5,7 @@ export class TextBox {
     private context: CanvasRenderingContext2D;
     private x: number;
     private y: number;
-    private app: Game; // Reference to your main application
+    private app: Game; 
     private isFinalized: boolean = false;
 
     constructor(

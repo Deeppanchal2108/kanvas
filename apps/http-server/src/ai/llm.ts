@@ -5,7 +5,6 @@ import {
     AgentOutputSchema,
 } from "./schema";
 
-/** Strip Gemini markdown fences */
 function extractJson(raw: string): string {
     return raw
         .replace(/```json\s*/gi, "")
@@ -13,18 +12,38 @@ function extractJson(raw: string): string {
         .trim();
 }
 
-export async function runCanvasAgent(rawInput: unknown) {
-    // 1️⃣ Validate input
-    const input = AgentInputSchema.parse(rawInput);
+ export class AgentError extends Error {
+    code: string;
+    details?: any;
 
-    // 2️⃣ Gemini LLM
+    constructor(code: string, message: string, details?: any) {
+        super(message);
+        this.code = code;
+        this.details = details;
+    }
+}
+
+
+export async function runCanvasAgent(rawInput: unknown) {
+    
+    let input;
+    try {
+        input = AgentInputSchema.parse(rawInput);
+    } catch (err) {
+        throw new AgentError(
+            "INVALID_INPUT",
+            "Invalid request payload",
+            err
+        );
+    }
+
+
     const llm = new ChatGoogleGenerativeAI({
         model: "gemini-2.5-flash",
         temperature: 0,
-        apiKey: "AIzaSyApE2XmLPCHARH9KZPxyCxF-OJtLMddjYA", // ⚠️ move key to env
+        apiKey: "AIzaSyApE2XmLPCHARH9KZPxyCxF-OJtLMddjYA", 
     });
 
-    // 3️⃣ Messages
     const messages = [
         { role: "system", content: SYSTEM_PROMPT },
         ...input.chatHistory,
@@ -39,23 +58,62 @@ export async function runCanvasAgent(rawInput: unknown) {
         },
     ];
 
-    // 4️⃣ Call Gemini
-    const res = await llm.invoke(messages);
+
+    let res;
+    try {
+        res = await llm.invoke(messages);
+    } catch (err: any) {
+        const msg = err?.message?.toLowerCase?.() ?? "";
+
+        if (msg.includes("api key") || msg.includes("permission")) {
+            throw new AgentError(
+                "INVALID_API_KEY",
+                "AI service authentication failed"
+            );
+        }
+
+        if (msg.includes("quota") || msg.includes("rate")) {
+            throw new AgentError(
+                "RATE_LIMITED",
+                "AI service rate limit exceeded"
+            );
+        }
+
+        throw new AgentError(
+            "LLM_ERROR",
+            "AI service unavailable",
+            err
+        );
+    }
 
     const raw = res.content as string;
 
-    // 5️⃣ Strip ```json fences
     const cleaned = extractJson(raw);
 
     let parsed;
     try {
         parsed = JSON.parse(cleaned);
     } catch (err) {
-        console.error("❌ RAW GEMINI OUTPUT:\n", raw);
-        throw new Error("Gemini returned invalid JSON");
+        console.error("RAW GEMINI OUTPUT:\n", raw);
+        throw new AgentError(
+            "INVALID_MODEL_OUTPUT",
+            "AI returned malformed output",
+            raw
+        );
+
     }
 
     console.log("Parsed JSON before Zod:", JSON.stringify(parsed, null, 2));
 
-    return AgentOutputSchema.parse(parsed);
+    try {
+        return AgentOutputSchema.parse(parsed);
+    } catch (err) {
+        throw new AgentError(
+            "INVALID_ACTION_SCHEMA",
+            "AI output did not match expected action schema",
+            err
+        );
+    }
+
+
 }

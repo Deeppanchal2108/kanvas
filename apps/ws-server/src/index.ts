@@ -304,7 +304,24 @@ wss.on("connection", (ws: WebSocket, request: Request) => {
     })
 
 
+    ws.on('error', (error) => {
 
+        terminateConnection(userId, ws, 'websocket error');
+    });
+
+    ws.on('close', () => {
+        //console.log("close");
+        const user = users.find(x => x.ws === ws);
+        if (user && user.pingTimeout) {
+            clearTimeout(user.pingTimeout);
+        }
+        //console.log(users);
+        users = users.filter(x => x.ws !== ws);
+        //console.log(users)
+
+    });
+
+    
     ws.on("message", async (message: string) => {
         const data = message.toString();
         const parsedData = JSON.parse(data);
@@ -684,23 +701,10 @@ wss.on("connection", (ws: WebSocket, request: Request) => {
         }
     
 
-        ws.on('close', () => {
-            //console.log("close");
-            const user = users.find(x => x.ws === ws);
-            if (user && user.pingTimeout) {
-                clearTimeout(user.pingTimeout);
-            }
-            //console.log(users);
-            users = users.filter(x => x.ws !== ws);
-            //console.log(users)
-    
-        });
+        
 
 
-        ws.on('error', (error) => {
-            
-            terminateConnection(userId, ws, 'websocket error');
-        });
+       
     });
 
 

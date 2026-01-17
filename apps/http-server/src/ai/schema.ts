@@ -1,11 +1,21 @@
 import { z } from "zod";
 import { ShapeSchema } from "./shape";
+
+
+
+const VisibleBoundsSchema = z.object({
+    minX: z.number(),
+    minY: z.number(),
+    maxX: z.number(),
+    maxY: z.number(),
+    width: z.number(),
+    height: z.number(),
+});
 export const ViewportSchema = z.object({
     centerX: z.number(),
     centerY: z.number(),
-    width: z.number(),
-    height: z.number(),
     scale: z.number(),
+    visibleBounds: VisibleBoundsSchema,
 });
 
 
