@@ -321,12 +321,14 @@ app.get(
 // })
 
 
-app.post('/api/auth/logout', async (req, res) => {
 
-    res.clearCookie('_secure', cookieConfig);
-    return res.json({ message: "Logout endpoint to be implemented" });
+app.post("/api/auth/logout", (req, res) => {
+    res.clearCookie("_secure", cookieConfig);
 
-})
+    return res.status(200).json({
+        message: "Logged out successfully",
+    });
+});
 
 //create room route
 app.post("/api/user/room", middleware, async (req, res) => {

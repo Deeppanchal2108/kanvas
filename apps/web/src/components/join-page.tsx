@@ -86,7 +86,7 @@ function JoinPage() {
                                         </svg>
                                     </div>
                                     <div className="flex-1">
-                                        <div className="text-white/90 text-sm font-medium">
+                                        <div className="text-white/90 text-sm font-medium font-poppins">
                                             Join the project
                                         </div>
                                     </div>

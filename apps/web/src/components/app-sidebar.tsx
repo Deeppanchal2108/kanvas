@@ -4,7 +4,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
     Home,
-    Search,
+    
     LayoutGrid,
     Star,
     Users,
@@ -24,6 +24,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from "@/components/ui/sidebar"
+import Logout from "./auth/logout"
 
 interface SidebarItem {
     title: string
@@ -135,6 +136,9 @@ export function AppSidebar() {
                     </SidebarGroup>
                 ))}
             </SidebarContent>
+            
+                <Logout />
+            
         </Sidebar>
     )
 }

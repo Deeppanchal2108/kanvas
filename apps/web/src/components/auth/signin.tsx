@@ -1,13 +1,11 @@
 "use client"
 import React, { useState } from 'react'
 import { Button } from "@/components/ui/button"
+import Link from 'next/link'
 import {
-
     Card,
     CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
+  
 } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -67,76 +65,56 @@ function SignIn() {
     }
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
-            <Card className="w-full max-w-md">
-                <CardHeader className="space-y-1">
-                    <CardTitle className="text-2xl font-bold">Welcome back</CardTitle>
-                    <CardDescription>
-                        Enter your credentials to sign in to your account
-                    </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                    <div className="space-y-2">
-                        <Label htmlFor="email">Email</Label>
-                        <Input
-                            id="email"
-                            type="email"
-                            placeholder="john@example.com"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            onKeyPress={handleKeyPress}
-                            disabled={loading}
-                        />
-                    </div>
-                    <div className="space-y-2">
-                        <div className="flex items-center justify-between">
-                            <Label htmlFor="password">Password</Label>
-                            <a
-                                href="#"
-                                className="text-sm text-blue-600 hover:underline"
-                                onClick={(e) => {
-                                    e.preventDefault()
-                                    toast.info("Password reset feature coming soon!")
-                                }}
-                            >
-                                Forgot password?
-                            </a>
+        
+            <div className="flex items-center justify-center bg-secondary pb-4 font-poppins">
+                <Card className="w-full max-w-sm bg-transparent shadow-none">
+                    <CardContent className="space-y-4 px-0">
+
+                        <div className="space-y-2">
+                            <Label htmlFor="email">Email</Label>
+                            <Input
+                                id="email"
+                                type="email"
+                                placeholder="xyz@example.com"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                disabled={loading}
+                            />
                         </div>
-                        <Input
-                            id="password"
-                            type="password"
-                            placeholder="••••••••"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            onKeyPress={handleKeyPress}
+
+                        <div className="space-y-2">
+                           
+                            <Input
+                                id="password"
+                                type="password"
+                                placeholder="••••••••"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                disabled={loading}
+                            />
+                        </div>
+
+                        <Button
+                            className="w-full"
+                            onClick={handleSignIn}
                             disabled={loading}
-                        />
-                    </div>
-                    <Button
-                        className="w-full"
-                        onClick={handleSignIn}
-                        disabled={loading}
-                    >
-                        {loading ? "Signing in..." : "Sign In"}
-                    </Button>
-                    <div className="text-center text-sm text-gray-600">
-                        Don't have an account?{' '}
-                        <a
-                            href="#"
-                            className="text-blue-600 hover:underline font-medium"
-                            onClick={(e) => {
-                                e.preventDefault()
-                                // Navigate to sign up page
-                                // Example: router.push('/signup')
-                            }}
                         >
-                            Sign up
-                        </a>
-                    </div>
-                </CardContent>
-            </Card>
-        </div>
-    )
+                            {loading ? "Signing in..." : "Sign In"}
+                        </Button>
+
+                        <p className="text-center text-sm text-muted-foreground">
+                            Don&apos;t have an account?{" "}
+                            <Link
+                                href="/sign-up"
+                                className="text-primary hover:underline font-medium"
+                            >
+                                Sign up
+                            </Link>
+                        </p>
+                    </CardContent>
+                </Card>
+            </div>)
+    
 }
 
 export default SignIn

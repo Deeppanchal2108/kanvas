@@ -1,6 +1,7 @@
 "use client"
 import React, { useState } from 'react'
 import axios, { AxiosError } from 'axios'
+import Link from 'next/link'
 import { Button } from "@/components/ui/button"
 import {
     Card,
@@ -64,21 +65,16 @@ function SignUp() {
     }
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
-            <Card className="w-full max-w-md">
-                <CardHeader className="space-y-1">
-                    <CardTitle className="text-2xl font-bold">Create an account</CardTitle>
-                    <CardDescription>
-                        Enter your details below to create your account
-                    </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
+        <div className=" flex items-center justify-center bg-secondary pb-4 font-poppins" >
+            <Card className="w-full max-w-sm bg-transparent shadow-none">
+               
+                <CardContent className="space-y-4 px-0"  >
                     <div className="space-y-2">
                         <Label htmlFor="name">Name</Label>
                         <Input
                             id="name"
                             type="text"
-                            placeholder="John Doe"
+                            placeholder="Your name"
                             value={name}
                             onChange={(e) => setName(e.target.value)}
                             disabled={loading}
@@ -89,7 +85,7 @@ function SignUp() {
                         <Input
                             id="email"
                             type="email"
-                            placeholder="john@example.com"
+                            placeholder="xyz@example.com"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             disabled={loading}
@@ -113,6 +109,14 @@ function SignUp() {
                     >
                         {loading ? "Creating account..." : "Sign Up"}
                     </Button>
+
+
+                    <p className="text-center text-sm text-muted-foreground">
+                        Already have an account?{' '}
+                        <Link href="/sign-in" className="text-primary hover:underline font-medium">
+                            Sign in
+                        </Link>
+                    </p>
                 </CardContent>
             </Card>
         </div>
