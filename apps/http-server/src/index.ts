@@ -28,10 +28,18 @@ const JWT_SECRET = process.env.JWT_SECRET;
 const app = express();
 app.use(express.json());
 app.use(helmet());
-app.use(cors({
+const allowedOrigins = [
+  "http://localhost:3000",
+  process.env.FRONTEND_BASE_URL,
+].filter(Boolean) as string[];
+
+app.use(
+  cors({
     credentials: true,
-    origin: "http://localhost:3000"
-}));
+    origin: allowedOrigins,
+  })
+);
+
 
 app.use(cookieParser());
 
