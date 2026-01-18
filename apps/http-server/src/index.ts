@@ -29,15 +29,15 @@ const app = express();
 app.use(express.json());
 app.use(helmet());
 const allowedOrigins = [
-  "http://localhost:3000",
-  process.env.FRONTEND_BASE_URL,
+    "http://localhost:3000",
+    process.env.FRONTEND_BASE_URL,
 ].filter(Boolean) as string[];
 
 app.use(
-  cors({
-    credentials: true,
-    origin: allowedOrigins,
-  })
+    cors({
+        credentials: true,
+        origin: allowedOrigins,
+    })
 );
 
 
@@ -46,13 +46,15 @@ app.use(cookieParser());
 app.use(passport.initialize());
 
 
+const isProd = process.env.NODE_ENV === "production";
 
 const cookieConfig = {
     httpOnly: true,
-    secure: false,
-    sameSite: "lax" as const,
+    secure: isProd,
+    sameSite: (isProd ? "none" : "lax") as "none" | "lax",
     maxAge: 1000 * 60 * 60 * 24 * 4,
 };
+
 
 
 function generateRandomSecureString(length: number): string {
@@ -681,7 +683,7 @@ app.get("/api/user/starred-rooms", middleware, async (req, res) => {
 
         type StarredRoomResult = typeof starredRooms[number];
 
-        const rooms = starredRooms.map((sr:StarredRoomResult) => ({
+        const rooms = starredRooms.map((sr: StarredRoomResult) => ({
             ...sr.room,
             isStarred: true
         }));
