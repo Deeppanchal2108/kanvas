@@ -1613,6 +1613,20 @@ export class Game {
           roomId: this.roomId,
         }));
       } else if (action.op === 'update' && action.shapeId) {
+        this.existingShape = this.existingShape.map(shape =>
+          shape.id === action.shapeId
+            ? { ...action.shape, id: action.shapeId }
+            : shape
+        );
+
+        
+        if (this.selectedShape?.id === action.shapeId) {
+          this.selectedShape = { ...action.shape, id: action.shapeId };
+        }
+
+        this.render();
+
+
         this.socket?.send(JSON.stringify({
           type: "chat_update",
           message: JSON.stringify(action.shape),

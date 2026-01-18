@@ -45,7 +45,7 @@ export const AgentOutputSchema = z.object({
             z.object({
                 op: z.literal("update"),
                 shapeId: z.number(),
-                 shape: z.record(z.string(), z.any())
+                shape: ShapeSchema
 ,
             }),
             z.object({
