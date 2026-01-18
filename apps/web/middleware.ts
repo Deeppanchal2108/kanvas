@@ -36,7 +36,15 @@ export default async function middleware(req:NextRequest) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
-        const wsUrl = `${`ws://localhost:8080`}?token=${token}`;
+
+        const WS_BASE_URL = process.env.NEXT_PUBLIC_WS_BASE_URL;
+
+        if (!WS_BASE_URL) {
+            throw new Error("NEXT_PUBLIC_WS_BASE_URL is not defined");
+        }
+
+        const wsUrl = `${WS_BASE_URL}?token=${token}`;
+
         return NextResponse.json({ wsUrl });
     }
 
