@@ -1,4 +1,7 @@
 import express from 'express';
+import type { Room, StarredRoom } from "@repo/db/client";
+
+
 import jwt from "jsonwebtoken"
 // import {JWT_SECRET} from '@repo/backend-common/config';
 import middleware from './middleware';
@@ -19,7 +22,7 @@ import dotenv from "dotenv"
 dotenv.config()
 
 
-import passport, { use } from "passport"
+import passport from "passport"
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 
 const JWT_SECRET = process.env.JWT_SECRET;
@@ -193,7 +196,7 @@ passport.use(
             clientID: process.env.GOOGLE_CLIENT_ID!,
             clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
             callbackURL: `${process.env.API_BASE_URL}/auth/google/return`
-,
+            ,
             scope: ["profile", "email"],
         },
         async (accessToken, refreshToken, profile, done) => {
@@ -448,9 +451,10 @@ app.get("/api/user/rooms", middleware, async (req, res) => {
                 key: true
             }
         })
+        type RoomResult = typeof rooms[number];
 
         // console.log("rooms :", rooms)
-        const roomsWithStarred = rooms.map(room => ({
+        const roomsWithStarred = rooms.map((room: RoomResult) => ({
             id: room.id,
             slug: room.slug,
             sharedType: room.sharedType,
@@ -668,7 +672,9 @@ app.get("/api/user/starred-rooms", middleware, async (req, res) => {
             }
         });
 
-        const rooms = starredRooms.map(sr => ({
+        type StarredRoomResult = typeof starredRooms[number];
+
+        const rooms = starredRooms.map((sr:StarredRoomResult) => ({
             ...sr.room,
             isStarred: true
         }));
