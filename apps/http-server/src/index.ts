@@ -1,5 +1,4 @@
 import express from 'express';
-import type { Room, StarredRoom } from "@repo/db/client";
 
 
 import jwt from "jsonwebtoken"
