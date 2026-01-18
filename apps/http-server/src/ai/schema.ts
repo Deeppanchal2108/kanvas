@@ -37,14 +37,22 @@ export const AgentInputSchema = z.object({
 export const AgentOutputSchema = z.object({
     chatResponse: z.string(),
     actions: z.array(
-        z.object({
-            // Preprocess to ensure it's lowercase and trimmed
-            op: z.preprocess(
-                (val) => String(val).toLowerCase().trim(),
-                z.enum(["insert", "update", "delete"])
-            ),
-            shape: z.any().optional(),
-            shapeId: z.number().optional(),
-        })
-    ),
+        z.discriminatedUnion("op", [
+            z.object({
+                op: z.literal("insert"),
+                shape: ShapeSchema,
+            }),
+            z.object({
+                op: z.literal("update"),
+                shapeId: z.number(),
+                 shape: z.record(z.string(), z.any())
+,
+            }),
+            z.object({
+                op: z.literal("delete"),
+                shapeId: z.number(),
+            }),
+        ])
+    )
+
 });

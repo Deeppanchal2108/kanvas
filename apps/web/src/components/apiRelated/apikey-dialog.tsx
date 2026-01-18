@@ -31,6 +31,8 @@ function ApiKeyDialog({ open, onOpenChange, onConfirm }: ApiKeyDialogProps) {
     const [key, setKey] = React.useState("")
     const [loading, setLoading] = React.useState(false)
     const [status, setStatus] = React.useState<GeminiStatus | null>(null)
+    const [saving, setSaving] = React.useState(false)
+
 
     React.useEffect(() => {
         if (!open) return
@@ -50,6 +52,8 @@ function ApiKeyDialog({ open, onOpenChange, onConfirm }: ApiKeyDialogProps) {
         fetchStatus()
     }, [open])
 
+
+    
     async function handleSave(e: React.FormEvent) {
         e.preventDefault()
 
@@ -58,9 +62,15 @@ function ApiKeyDialog({ open, onOpenChange, onConfirm }: ApiKeyDialogProps) {
             return
         }
 
-        await onConfirm(key.trim())
-        setKey("")
+        try {
+            setSaving(true)
+            await onConfirm(key.trim())
+            setKey("")
+        } finally {
+            setSaving(false)
+        }
     }
+
 
     async function handleTest() {
         try {
@@ -92,8 +102,29 @@ function ApiKeyDialog({ open, onOpenChange, onConfirm }: ApiKeyDialogProps) {
                     </DialogDescription>
                 </DialogHeader>
 
-                {loading ? null : status?.hasKey ? (
-                    /* 🔐 KEY EXISTS VIEW */
+                {loading ? (<div className="flex items-center justify-center py-10 text-sm text-muted-foreground">
+                    <svg
+                        className="mr-2 h-4 w-4 animate-spin"
+                        viewBox="0 0 24 24"
+                    >
+                        <circle
+                            className="opacity-25"
+                            cx="12"
+                            cy="12"
+                            r="10"
+                            stroke="currentColor"
+                            strokeWidth="4"
+                            fill="none"
+                        />
+                        <path
+                            className="opacity-75"
+                            fill="currentColor"
+                            d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                        />
+                    </svg>
+                    Checking Gemini API key…
+                </div>): status?.hasKey ? (
+                    
                     <div className="space-y-4">
                         <div className="flex items-center justify-between rounded-lg border border-white/10 px-4 py-3">
                             <span className="text-sm">
@@ -148,7 +179,31 @@ function ApiKeyDialog({ open, onOpenChange, onConfirm }: ApiKeyDialogProps) {
                             >
                                 Cancel
                             </Button>
-                            <Button type="submit">Save</Button>
+                                    <Button type="submit" disabled={saving}>
+                                        {saving && (
+                                            <svg
+                                                className="mr-2 h-4 w-4 animate-spin"
+                                                viewBox="0 0 24 24"
+                                            >
+                                                <circle
+                                                    className="opacity-25"
+                                                    cx="12"
+                                                    cy="12"
+                                                    r="10"
+                                                    stroke="currentColor"
+                                                    strokeWidth="4"
+                                                    fill="none"
+                                                />
+                                                <path
+                                                    className="opacity-75"
+                                                    fill="currentColor"
+                                                    d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                                                />
+                                            </svg>
+                                        )}
+                                        {saving ? "Saving…" : "Save"}
+                                    </Button>
+
                         </DialogFooter>
                     </form>
                 )}

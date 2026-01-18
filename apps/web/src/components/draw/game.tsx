@@ -1621,9 +1621,26 @@ export class Game {
           roomId: this.roomId,
         }));
       } else if (action.op === 'delete' && action.shapeId) {
+
+        const targetId =
+          action.shapeId ??
+          this.selectedShape?.id;
+
+        if (!targetId) return;
+
+        
+        this.existingShape = this.existingShape.filter(
+          shape => shape.id !== targetId
+        );
+
+        this.selectedShape = null;
+        this.isSelecting = false;
+        this.render();
+
+        
         this.socket?.send(JSON.stringify({
           type: "chat_delete",
-          chatId: action.shapeId,
+          chatId: targetId,
           sharedKey: this.sharedKey,
           roomId: this.roomId,
         }));
