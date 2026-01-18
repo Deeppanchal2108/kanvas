@@ -12,7 +12,7 @@ import cookieParser from "cookie-parser";
 import upload from './lib/upload';
 import { runCanvasAgent } from './ai/llm';
 import { testGeminiKey } from './ai/test-api';
-import { encrypt ,decrypt} from './lib/crypto';
+import { encrypt, decrypt } from './lib/crypto';
 import { AgentError } from './ai/llm';
 
 import dotenv from "dotenv"
@@ -22,7 +22,7 @@ dotenv.config()
 import passport, { use } from "passport"
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 
-const JWT_SECRET = "jwt_secret_hardcoded";
+const JWT_SECRET = process.env.JWT_SECRET;
 const app = express();
 app.use(express.json());
 app.use(helmet());
@@ -159,7 +159,7 @@ app.post('/api/auth/login', async (req, res) => {
 
         const token = jwt.sign(
             { userId },
-            JWT_SECRET,
+            JWT_SECRET!,
             { expiresIn: "4d" }
         );
 
@@ -192,7 +192,8 @@ passport.use(
         {
             clientID: process.env.GOOGLE_CLIENT_ID!,
             clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
-            callbackURL: `http://localhost:3001/auth/google/return`,
+            callbackURL: `${process.env.API_BASE_URL}/auth/google/return`
+,
             scope: ["profile", "email"],
         },
         async (accessToken, refreshToken, profile, done) => {
@@ -248,11 +249,11 @@ app.get(
     "/auth/google/return",
     (req, res, next) => {
         if (req.query.error) {
-            return res.redirect(`http://localhost:3000/sign-in`);
+            return res.redirect(`${process.env.FRONTEND_BASE_URL}/sign-in`);
         }
         passport.authenticate("google", {
             session: false,
-            failureRedirect: `http://localhost:3000/sign-in`,
+            failureRedirect: `${process.env.FRONTEND_BASE_URL}/sign-in`,
         })(req, res, next);
     },
     (req, res) => {
@@ -269,9 +270,9 @@ app.get(
 
 
 
-            res.redirect(`http://localhost:3000/dashboard`);
+            res.redirect(`${process.env.FRONTEND_BASE_URL}/dashboard`);
         } catch (error) {
-            res.redirect(`http://localhost:3000/signin`);
+            res.redirect(`${process.env.FRONTEND_BASE_URL}/signin`);
         }
     },
 );
@@ -827,7 +828,7 @@ app.post("/api/user/gemini/key", middleware, async (req, res) => {
         const encrypted = encrypt(apiKey)
         const last4 = apiKey.slice(-4)
 
-        
+
         await prisma.user.update({
             where: { id: userId },
             data: {
@@ -856,7 +857,7 @@ app.get("/api/user/gemini/status", middleware, async (req, res) => {
         },
     })
 
-    
+
     if (!user?.geminiKeyEncrypted) {
         return res.json({
             hasKey: false,
@@ -867,7 +868,7 @@ app.get("/api/user/gemini/status", middleware, async (req, res) => {
     try {
         await testGeminiKey(decrypt(user.geminiKeyEncrypted))
 
-        
+
 
         return res.json({
             hasKey: true,

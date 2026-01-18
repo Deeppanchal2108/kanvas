@@ -5,7 +5,11 @@ import { prisma } from '@repo/db/client';
 
 // import { JWT_SECRET } from '@repo/backend-common/config';
 
-const JWT_SECRET = "jwt_secret_hardcoded"; 
+
+import dotenv from "dotenv"
+dotenv.config()
+
+const JWT_SECRET = process.env.JWT_SECRET; 
 const PING_TIMEOUT = 30000;
 
 
@@ -208,7 +212,7 @@ function checkUser(token: string): string | null {
         return null;
     }
 
-    const decoded = jwt.verify(token || "", JWT_SECRET);
+    const decoded = jwt.verify(token || "", JWT_SECRET!);
 
     if (!decoded || !(decoded as JwtPayload).userId) {
         return null;
