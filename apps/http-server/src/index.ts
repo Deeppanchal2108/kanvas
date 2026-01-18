@@ -28,15 +28,16 @@ const JWT_SECRET = process.env.JWT_SECRET;
 const app = express();
 app.use(express.json());
 app.use(helmet());
-const allowedOrigins = [
-    "http://localhost:3000",
-    process.env.FRONTEND_BASE_URL,
-].filter(Boolean) as string[];
+// const allowedOrigins = [
+//     "http://localhost:3000",
+//     process.env.FRONTEND_BASE_URL,
+// ].filter(Boolean) as string[];
 
 app.use(
     cors({
+        origin: ["https://kanvas-coral.vercel.app", "http://localhost:3000"],
         credentials: true,
-        origin: allowedOrigins,
+           allowedHeaders: ["Content-Type", "Authorization"],
     })
 );
 
