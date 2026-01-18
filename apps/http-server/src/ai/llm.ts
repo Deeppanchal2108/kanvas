@@ -1,5 +1,7 @@
 import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
 import { SYSTEM_PROMPT } from "./prompt";
+import { prisma } from "@repo/db/client";
+import { decrypt } from "../lib/crypto";
 import {
     AgentInputSchema,
     AgentOutputSchema,
@@ -24,7 +26,7 @@ function extractJson(raw: string): string {
 }
 
 
-export async function runCanvasAgent(rawInput: unknown) {
+export async function runCanvasAgent(rawInput: unknown, userId: string) {
     
     let input;
     try {
@@ -37,11 +39,27 @@ export async function runCanvasAgent(rawInput: unknown) {
         );
     }
 
+    const user = await prisma.user.findUnique({
+        where: { id: userId },
+        select: { geminiKeyEncrypted: true },
+    });
+
+
+    if (!user?.geminiKeyEncrypted) {
+        throw new AgentError(
+            "NO_API_KEY",
+            "Gemini API key not configured"
+        );
+    }
+
+
+    const geminiApiKey = decrypt(user.geminiKeyEncrypted);
+
 
     const llm = new ChatGoogleGenerativeAI({
         model: "gemini-2.5-flash",
         temperature: 0,
-        apiKey: "AIzaSyApE2XmLPCHARH9KZPxyCxF-OJtLMddjYA", 
+        apiKey: geminiApiKey, 
     });
 
     const messages = [

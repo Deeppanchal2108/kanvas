@@ -680,9 +680,12 @@ app.get("/api/user/starred-rooms", middleware, async (req, res) => {
 });
 
 
-app.post("/api/ai", async (req, res) => {
+app.post("/api/ai", middleware, async (req, res) => {
+
+    const authreq = req as AuthRequest;
+    const userId = authreq.userId!;
     try {
-        const output = await runCanvasAgent(req.body);
+        const output = await runCanvasAgent(req.body, userId);
         res.status(200).json(output);
     } catch (err: any) {
         console.error(err);
