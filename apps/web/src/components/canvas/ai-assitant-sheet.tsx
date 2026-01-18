@@ -15,7 +15,7 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 
 interface Message {
     id: string
-    role: "user" | "assistant"
+    role: "user" | "assistant" | "loading"
     content: string
     timestamp: Date
 }
@@ -26,18 +26,14 @@ export function AIAssistantSheet({ game }: { game: any }) {
             id: "init",
             role: "assistant",
             content:
-                "Hi 👋 I’m your AI assistant.\n\nYou can ask me to create shapes, organize the canvas, or modify existing elements. Try something like:\n• “Add a flow diagram”\n• “Align all boxes”\n• “Create a login wireframe”",
+                "Hi 👋 I can help you create and edit things on the canvas.\n\nJust describe what you want. I might make mistakes, so feel free to adjust or ask again.",
             timestamp: new Date(),
-        },
-        
+        }
     ])
     const [inputValue, setInputValue] = useState("")
     const [isOpen, setIsOpen] = useState(false)
     const [isLoading, setIsLoading] = useState(false);
     const scrollEndRef = useRef<HTMLDivElement>(null)
-
-
-
 
     const scale = game?.scale || 1
 
@@ -48,7 +44,6 @@ export function AIAssistantSheet({ game }: { game: any }) {
     const screenHeight =
         game?.canvas?.height ??
         (typeof window !== "undefined" ? window.innerHeight : 0)
-
 
     const centerX =
         (-(game?.panX || 0) + screenWidth / 2) / scale
@@ -68,22 +63,21 @@ export function AIAssistantSheet({ game }: { game: any }) {
         height: worldHeight,
     }
 
-
     useEffect(() => {
         scrollEndRef.current?.scrollIntoView({ behavior: "smooth" })
     }, [messages])
-
-   
 
     const handleSendMessage = async () => {
         if (!inputValue.trim() || isLoading) return;
 
         const userText = inputValue;
 
-        const chatHistory = messages.map(m => ({
-            role: m.role,
-            content: m.content
-        }));
+        const chatHistory = messages
+            .filter(m => m.role !== "loading")
+            .map(m => ({
+                role: m.role,
+                content: m.content
+            }));
 
         const userMsg: Message = {
             id: crypto.randomUUID(),
@@ -91,7 +85,15 @@ export function AIAssistantSheet({ game }: { game: any }) {
             content: userText,
             timestamp: new Date(),
         };
-        setMessages((prev) => [...prev, userMsg]);
+
+        const loadingMsg: Message = {
+            id: "loading",
+            role: "loading",
+            content: "",
+            timestamp: new Date(),
+        };
+
+        setMessages((prev) => [...prev, userMsg, loadingMsg]);
         setInputValue("");
         setIsLoading(true);
 
@@ -106,8 +108,7 @@ export function AIAssistantSheet({ game }: { game: any }) {
                     scale,
                     visibleBounds
                 },
-
-                recentActions: [] 
+                recentActions: []
             };
 
             const response = await api.post("/ai", payload);
@@ -120,7 +121,7 @@ export function AIAssistantSheet({ game }: { game: any }) {
                 timestamp: new Date(),
             };
 
-            setMessages((prev) => [...prev, aiMsg]);
+            setMessages((prev) => [...prev.filter(m => m.id !== "loading"), aiMsg]);
 
             if (data.actions && Array.isArray(data.actions)) {
                 console.log("into the if section : ", data.actions)
@@ -129,12 +130,15 @@ export function AIAssistantSheet({ game }: { game: any }) {
 
         } catch (error) {
             console.error("AI Error:", error);
-            setMessages((prev) => [...prev, {
-                id: `error-${Date.now()}`,
-                role: "assistant",
-                content: "Sorry, I encountered an error processing that request.",
-                timestamp: new Date()
-            }]);
+            setMessages((prev) => [
+                ...prev.filter(m => m.id !== "loading"),
+                {
+                    id: `error-${Date.now()}`,
+                    role: "assistant",
+                    content: "Sorry, I encountered an error processing that request.",
+                    timestamp: new Date()
+                }
+            ]);
         } finally {
             setIsLoading(false);
         }
@@ -146,7 +150,6 @@ export function AIAssistantSheet({ game }: { game: any }) {
             handleSendMessage()
         }
     }
-
 
     return (
         <Sheet open={isOpen} onOpenChange={setIsOpen}>
@@ -177,46 +180,66 @@ export function AIAssistantSheet({ game }: { game: any }) {
                     <div className="px-6 py-4 space-y-6">
                         {messages.map((message) => (
                             <div key={message.id} className="space-y-2">
-                                <div className="flex items-center gap-2">
-                                    {message.role === "assistant" ? (
-                                        <div className="h-6 w-6 rounded-full bg-gradient-to-br from-blue-500 to-violet-500 flex items-center justify-center shrink-0">
-                                            <Sparkle className="h-3 w-3 text-white" />
+                                {message.role === "loading" ? (
+                                    <>
+                                        <div className="flex items-center gap-2">
+                                            <div className="h-6 w-6 rounded-full bg-gradient-to-br from-blue-500 to-violet-500 flex items-center justify-center shrink-0">
+                                                <Sparkle className="h-3 w-3 text-white animate-pulse" />
+                                            </div>
+                                            <span className="text-xs font-medium">AI Assistant</span>
                                         </div>
-                                    ) : (
-                                        <div className="h-6 w-6 rounded-full bg-muted flex items-center justify-center shrink-0">
-                                            <span className="text-xs font-semibold">U</span>
+                                        <div className="ml-8 p-3 rounded-lg bg-muted/50">
+                                            <div className="flex items-center gap-1">
+                                                <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
+                                                <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
+                                                <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
+                                            </div>
                                         </div>
-                                    )}
-                                    <span className="text-xs font-medium">
-                                        {message.role === "assistant" ? "AI Assistant" : "You"}
-                                    </span>
-                                </div>
-                                <div
-                                    className={`ml-8 p-3 rounded-lg ${message.role === "assistant"
-                                        ? "bg-muted/50"
-                                        : "bg-primary/10 border border-primary/20"
-                                        }`}
-                                >
-                                    <p className="text-sm leading-relaxed">{message.content}</p>
-                                </div>
-                                {message.role === "assistant" && message.id === "1" && (
-                                    <div className="ml-8 flex gap-2 flex-wrap">
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
-                                            className="h-8 text-xs rounded-full"
+                                    </>
+                                ) : (
+                                    <>
+                                        <div className="flex items-center gap-2">
+                                            {message.role === "assistant" ? (
+                                                <div className="h-6 w-6 rounded-full bg-gradient-to-br from-blue-500 to-violet-500 flex items-center justify-center shrink-0">
+                                                    <Sparkle className="h-3 w-3 text-white" />
+                                                </div>
+                                            ) : (
+                                                <div className="h-6 w-6 rounded-full bg-muted flex items-center justify-center shrink-0">
+                                                    <span className="text-xs font-semibold">U</span>
+                                                </div>
+                                            )}
+                                            <span className="text-xs font-medium">
+                                                {message.role === "assistant" ? "AI Assistant" : "You"}
+                                            </span>
+                                        </div>
+                                        <div
+                                            className={`ml-8 p-3 rounded-lg ${message.role === "assistant"
+                                                ? "bg-muted/50"
+                                                : "bg-primary/10 border border-primary/20"
+                                                }`}
                                         >
-                                            <Sparkles className="h-3 w-3 mr-1" />
-                                            Add MFA Logic to Canvas
-                                        </Button>
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
-                                            className="h-8 text-xs rounded-full"
-                                        >
-                                            Generate Specs
-                                        </Button>
-                                    </div>
+                                            <p className="text-sm leading-relaxed">{message.content}</p>
+                                        </div>
+                                        {message.role === "assistant" && message.id === "1" && (
+                                            <div className="ml-8 flex gap-2 flex-wrap">
+                                                <Button
+                                                    variant="outline"
+                                                    size="sm"
+                                                    className="h-8 text-xs rounded-full"
+                                                >
+                                                    <Sparkles className="h-3 w-3 mr-1" />
+                                                    Add MFA Logic to Canvas
+                                                </Button>
+                                                <Button
+                                                    variant="outline"
+                                                    size="sm"
+                                                    className="h-8 text-xs rounded-full"
+                                                >
+                                                    Generate Specs
+                                                </Button>
+                                            </div>
+                                        )}
+                                    </>
                                 )}
                             </div>
                         ))}
@@ -232,6 +255,7 @@ export function AIAssistantSheet({ game }: { game: any }) {
                                 value={inputValue}
                                 onChange={(e) => setInputValue(e.target.value)}
                                 onKeyDown={handleKeyDown}
+                                disabled={isLoading}
                                 className="pr-20 bg-muted/50 border-border focus-visible:ring-1 focus-visible:ring-primary"
                             />
                             <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
@@ -239,7 +263,7 @@ export function AIAssistantSheet({ game }: { game: any }) {
                                     size="icon"
                                     className="h-8 w-8 bg-primary hover:bg-primary/90"
                                     onClick={handleSendMessage}
-                                    disabled={!inputValue.trim()}
+                                    disabled={!inputValue.trim() || isLoading}
                                 >
                                     <Send className="h-4 w-4" />
                                 </Button>

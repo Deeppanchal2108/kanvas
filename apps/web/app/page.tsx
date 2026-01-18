@@ -12,6 +12,7 @@ import InfoSection from "@/components/landingPage/info-section";
 import PreFooter from "@/components/landingPage/pre-footer";
 import Footer from "@/components/landingPage/footer";
 import TextUnderFooter from "@/components/landingPage/text-under-footer";
+import Questions from "@/components/landingPage/questions";
 export default function Home() {
 
   const FEATURES = [
@@ -68,10 +69,12 @@ export default function Home() {
         />
       ))}
 
-
       <div className="mx-auto my-24 h-px w-full max-w-7xl bg-foreground/20 " />
 
-      {/* <PreFooter /> */}
+
+      <Questions />
+      <div className="mx-auto my-24 h-px w-full max-w-7xl bg-foreground/20 " />
+
       <Footer />
       <TextUnderFooter />
     </div>

@@ -11,6 +11,8 @@ import cors from 'cors'
 import cookieParser from "cookie-parser";
 import upload from './lib/upload';
 import { runCanvasAgent } from './ai/llm';
+import { testGeminiKey } from './ai/test-api';
+import { encrypt ,decrypt} from './lib/crypto';
 import { AgentError } from './ai/llm';
 
 import dotenv from "dotenv"
@@ -803,6 +805,104 @@ app.post(
         }
     }
 )
+
+
+
+app.post("/api/user/gemini/key", middleware, async (req, res) => {
+    const userId = (req as AuthRequest).userId!
+    const { apiKey } = req.body
+
+    if (!apiKey || typeof apiKey !== "string") {
+        return res.status(400).json({ message: "Invalid API key" })
+    }
+
+    try {
+
+        await testGeminiKey(apiKey)
+
+
+        const encrypted = encrypt(apiKey)
+        const last4 = apiKey.slice(-4)
+
+        
+        await prisma.user.update({
+            where: { id: userId },
+            data: {
+                geminiKeyEncrypted: encrypted,
+                geminiKeyLast4: last4,
+                geminiKeyAddedAt: new Date(),
+            },
+        })
+
+        return res.status(200).json({ success: true })
+    } catch (err: any) {
+        return res.status(err.status ?? 500).json({
+            message: err.message ?? "Failed to save API key",
+        })
+    }
+})
+
+app.get("/api/user/gemini/status", middleware, async (req, res) => {
+    const userId = (req as AuthRequest).userId!
+
+    const user = await prisma.user.findUnique({
+        where: { id: userId },
+        select: {
+            geminiKeyEncrypted: true,
+            geminiKeyLast4: true,
+        },
+    })
+
+    
+    if (!user?.geminiKeyEncrypted) {
+        return res.json({
+            hasKey: false,
+            status: "missing",
+        })
+    }
+
+    try {
+        await testGeminiKey(decrypt(user.geminiKeyEncrypted))
+
+        
+
+        return res.json({
+            hasKey: true,
+            last4: user.geminiKeyLast4,
+            status: "ok",
+        })
+    } catch (err: any) {
+        return res.json({
+            hasKey: true,
+            last4: user.geminiKeyLast4,
+            status: err.code ?? "error",
+        })
+    }
+})
+
+
+app.delete("/api/user/gemini/key", middleware, async (req, res) => {
+    const userId = (req as AuthRequest).userId!
+
+    try {
+        await prisma.user.update({
+            where: { id: userId },
+            data: {
+                geminiKeyEncrypted: null,
+                geminiKeyLast4: null,
+                geminiKeyAddedAt: null,
+            },
+        })
+
+        return res.json({ success: true })
+    } catch (error) {
+        console.error(error)
+        return res.status(500).json({
+            message: "Failed to delete Gemini API key",
+        })
+    }
+})
+
 
 
 app.listen(3001, () => {

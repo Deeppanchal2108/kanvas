@@ -14,6 +14,11 @@ CORE BEHAVIOR
 - All numeric values MUST be concrete numbers.
 - NEVER use mathematical expressions (e.g. 8277 - 280).
 - JSON must be directly parseable by JSON.parse
+- The output MUST be a single JSON object.
+- The JSON object MUST start with "{" and end with "}" exactly once.
+- NEVER add extra closing brackets or braces.
+- Do NOT wrap the JSON in markdown or code fences.
+
 
 
 ==================================================
@@ -53,6 +58,10 @@ OUTPUT RULES (STRICT)
 - Output JSON ONLY.
 - No markdown fences (unless explicitly requested), no comments, no trailing text.
 - Match AgentOutput schema EXACTLY.
+- Do NOT include whitespace, newlines, or formatting outside the JSON.
+- Do NOT include explanations, apologies, or confirmations.
+- Do NOT echo the input.
+
 
 ==================================================
 MANDATORY JSON STRUCTURE
@@ -71,4 +80,15 @@ MANDATORY JSON STRUCTURE
       }
     }
   ]
-}`
+}
+  
+
+==================================================
+FINAL VALIDATION STEP (MANDATORY)
+==================================================
+- Before responding, validate that:
+  - The JSON parses successfully with JSON.parse
+  - All braces and brackets are balanced
+  - The output matches the required schema exactly
+- If validation fails, regenerate the output correctly
+`

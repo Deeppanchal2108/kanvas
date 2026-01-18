@@ -20,6 +20,11 @@ model User {
   name      String?
   googleId   String?
   photo     String?
+
+
+  geminiKeyEncrypted String?  
+  geminiKeyLast4     String?  
+  geminiKeyAddedAt   DateTime?
   Rooms     Room[]
   events    Event[]
   createdAt DateTime @default(now())

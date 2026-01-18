@@ -7,7 +7,8 @@ import PopUpCreateRoom from './popup-create-room'
 import api from '@/lib/api'
 import { toast } from 'sonner'
 import  SelectSortOrder  from './select-order'
-import  SelectVisibility  from './select-visibility'
+import SelectVisibility from './select-visibility'
+
 
  export interface Room {
   id: string
