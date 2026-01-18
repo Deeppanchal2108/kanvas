@@ -37,13 +37,14 @@ function SignIn() {
 
             const data = response.data;
 
-          
+            router.push("/dashboard");
             toast.success(`Welcome back, ${data.name}!`);
+
 
             setEmail("");
             setPassword("");
 
-            router.push("/dashboard");
+            
 
         } catch (error: any) {
             // Handle axios errors
