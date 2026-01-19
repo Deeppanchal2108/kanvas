@@ -53,7 +53,7 @@ const cookieConfig = {
     httpOnly: true,
     secure: isProd,
     sameSite: (isProd ? "none" : "lax") as "none" | "lax",
-    partitioned: true,  
+    // partitioned: true,  
     maxAge: 1000 * 60 * 60 * 24 * 4,
 };
 
