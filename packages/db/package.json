@@ -13,14 +13,17 @@
     "./client": "./src/index.ts"
   },
   "dependencies": {
-    "@prisma/client": "^7.2.0",
-    "@prisma/config": "^7.2.0",
-    "dotenv": "^17.2.3"
+  
+    "dotenv": "^17.2.3",
+  
+    "@prisma/client": "6.12.0"
+   
   },
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",
     "@types/node": "^25.0.9",
-    "prisma": "^7.2.0"
+   "prisma": "6.12.0",
+    "tsx": "^4.21.0"
   },
   "keywords": [],
   "author": "",
