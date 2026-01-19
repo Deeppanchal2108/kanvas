@@ -25,7 +25,7 @@ function Logout() {
     return (
         <Button
             
-            className="mx-4 my-2 cursor-pointer"
+            className="mx-4 my-2 font-second cursor-pointer"
             onClick={handleLogout}
         >
             Logout

@@ -54,9 +54,12 @@ function StarredPage() {
 
     return (
         <div className="px-8 py-5 sm:px-7 lg:px-20">
-            <div className="flex items-center justify-end gap-3 mb-6">
-                <SelectSortOrder value={sort} onChange={setSort} />
-            </div>
+            {sortedRooms.length > 0 && (
+                <div className="flex items-center justify-end gap-3 mb-6">
+                    <SelectSortOrder value={sort} onChange={setSort} />
+                </div>
+            )}
+
 
             {sortedRooms.length === 0 ? (
                 <>

@@ -84,7 +84,7 @@ export function AppSidebar() {
                 {sidebarData.map((section, sectionIndex) => (
                     <SidebarGroup key={sectionIndex} className="mb-2">
                         {section.title && (
-                            <SidebarGroupLabel className="px-3 py-2 text-xs text-foreground font-medium tracking-wide uppercase text-sidebar-muted">
+                            <SidebarGroupLabel className="px-3 py-2 text-xs text-foreground font-medium tracking-wide uppercase text-sidebar-muted font-second">
                                 {section.title}
                             </SidebarGroupLabel>
                         )}
@@ -101,11 +101,11 @@ export function AppSidebar() {
                                                 <Link
                                                     href={item.href}
                                                     className={`
-                            group flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium
+                            group flex items-center gap-3 px-3 py-2 rounded-lg font-second text-sm font-medium
                             transition-all duration-200 ease-out
                             ${active
-                                                            ? "bg-sidebar-accent text-sidebar-item-active"
-                                                            : "text-sidebar-foreground/80 hover:bg-sidebar-item-hover hover:text-sidebar-item-active"
+                                                        ? "bg-sidebar-accent font-second text-sidebar-item-active"
+                                                        : "text-sidebar-foreground/80 hover:bg-sidebar-item-hover font-second hover:text-sidebar-item-active"
                                                         }
                           `}
                                                 >
@@ -122,7 +122,7 @@ export function AppSidebar() {
                                                     <span className="flex-1">{item.title}</span>
 
                                                     {item.shortcut && (
-                                                        <span className="text-xs font-normal text-sidebar-muted">
+                                                        <span className="text-xs font-normal font-second text-sidebar-muted">
                                                             {item.shortcut}
                                                         </span>
                                                     )}

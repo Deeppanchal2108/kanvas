@@ -40,13 +40,16 @@ function JoinPage() {
 
     return (
         <>
-            <div className="flex flex-col items-center justify-center min-h-[calc(100vh-5rem)] px-4 sm:px-6">
-                <h2 className="text-2xl font-semibold text-foreground font-second text-center">
-                    Projects you are invited to
-                </h2>
-                <p className="text-xl text-foreground font-second mb-5 text-center">
-                    will appear here
-                </p>
+            
+            <div className="px-8 py-5 sm:px-7 lg:px-20">
+            <div className="flex flex-col mt-[-65px] items-center justify-center min-h-[calc(100vh-5rem)] px-4 sm:px-6">
+                    <h2 className="text-2xl font-semibold text-foreground font-second text-center">
+                        Projects you’re invited to
+                    </h2>
+                    <p className="text-xl text-foreground font-second mb-5 text-center">
+                        Join them directly from here
+                    </p>
+
                 <Button
                     variant="outline"
                     size="lg"
@@ -107,13 +110,15 @@ function JoinPage() {
                         </div>
                     </div>
                 </div>
+            
             </div>
 
             <PopUpJoinRoom
                 open={isPopupOpen}
                 onOpenChange={setIsPopupOpen}
                 onSubmit={handleJoinProject}
-            />
+                />
+            </div>
         </>
     )
 }
