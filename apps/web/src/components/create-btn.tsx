@@ -12,7 +12,7 @@ function CreateBtn({ onOpen }: { onOpen: () => void }) {
             </div>
 
             <div className="p-4 px-1">
-                <h3 className="text-[15px] font-medium truncate font-outfit">
+                <h3 className="text-[15px] font-medium truncate font-main">
                     Create New Project
                 </h3>
             </div>

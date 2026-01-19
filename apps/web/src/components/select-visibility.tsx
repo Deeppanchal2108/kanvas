@@ -13,10 +13,10 @@ import {
 export default function SelectVisibility({ value, onChange }: { value: 'all' | 'public' | 'private', onChange: (value: 'all' | 'public' | 'private') => void }) {
   return (
     <Select value={value} onValueChange={onChange}>
-          <SelectTrigger className="w-[180px] rounded-lg font-outfit bg-secondary ">
+          <SelectTrigger className="w-[180px] rounded-lg font-main bg-secondary ">
         <SelectValue placeholder="Select a fruit" />
       </SelectTrigger>
- <SelectContent className="font-outfit bg-secondary">
+ <SelectContent className="font-main bg-secondary">
         <SelectGroup>
                   <SelectLabel>Visibility</SelectLabel>
           <SelectItem value="all">all</SelectItem>

@@ -8,6 +8,12 @@
 
 
 
+@theme inline {
+  --font-main: var(--font-outfit);
+  --font-second: var(--font-poppins);
+}
+
+
 
 :root {
   --background: oklch(0.9900 0 0);

@@ -101,7 +101,7 @@ function Canvas({ socket, roomId, sharedKey }: Props) {
                         className="h-12 px-4 bg-sidebar-accent rounded-xl flex items-center gap-2 hover:bg-primary/30 transition"
                     >
                         <ArrowLeft width={16} height={16} strokeWidth={2} />
-                        <span className="text-sm font-medium font-outfit">Exit</span>
+                        <span className="text-sm font-medium font-main">Exit</span>
                     </Button>
                 </Link>
             </div>

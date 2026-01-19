@@ -162,7 +162,7 @@ export function AIAssistantSheet({ game }: { game: any }) {
                     <Sparkles width={20} height={20} strokeWidth={2} />
                 </Button>
             </SheetTrigger>
-            <SheetContent className="w-full sm:max-w-[400px] p-0 flex flex-col bg-[#0a0a0a] border-l border-border font-poppins h-full">
+            <SheetContent className="w-full sm:max-w-[400px] p-0 flex flex-col bg-[#0a0a0a] border-l border-border font-second h-full">
                 <SheetHeader className="px-6 py-4 border-b border-border shrink-0">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">

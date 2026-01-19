@@ -94,7 +94,7 @@ function ApiKeyDialog({ open, onOpenChange, onConfirm }: ApiKeyDialogProps) {
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-[400px] font-poppins bg-secondary">
+            <DialogContent className="sm:max-w-[400px] font-second bg-secondary">
                 <DialogHeader>
                     <DialogTitle>Gemini API Key</DialogTitle>
                     <DialogDescription>

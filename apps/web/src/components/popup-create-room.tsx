@@ -43,7 +43,7 @@ function PopUpCreateRoom({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange} >
-            <DialogContent className="sm:max-w-[400px] font-outfit bg-secondary">
+            <DialogContent className="sm:max-w-[400px] font-main bg-secondary">
                 <form onSubmit={handleSubmit}>
                     <DialogHeader>
                         <DialogTitle>Create Room</DialogTitle>

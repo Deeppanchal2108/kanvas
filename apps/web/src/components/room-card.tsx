@@ -37,7 +37,7 @@ function RoomCard({
                 h-[300px]
                 transition-transform duration-200
                 hover:-translate-y-1
-                font-outfit
+                font-main
                 relative
             "
     >
@@ -98,7 +98,7 @@ function RoomCard({
                             border-neutral-600
                             text-neutral-200
                             bg-neutral-900/40
-                            font-poppins
+                            font-second
                         "
           >
             {sharedType}

@@ -25,19 +25,22 @@ function ApiButton() {
 
     return (
         <>
-            <div className="w-full max-w-3xs font-outfit">
+            <div className="w-full max-w-[12rem] sm:max-w-3xs font-main">
                 <Button
                     variant="outline"
                     onClick={() => setOpen(true)}
                     className="w-full rounded-full bg-secondary border border-white/10 px-4 py-2.5 h-auto text-foreground/70"
                 >
-                    <div className="grid grid-cols-3 items-center w-full">
-                        <Key className="h-4 w-4 justify-self-start" />
-                        <span className="text-sm justify-self-center">
+                    <div className="grid grid-cols-[auto_1fr_auto] items-center w-full gap-2">
+                        <Key className="h-4 w-4" />
+
+                        <span className="text-sm text-center truncate">
                             Enter Gemini API Key
                         </span>
+
                         <span />
                     </div>
+
                 </Button>
             </div>
 

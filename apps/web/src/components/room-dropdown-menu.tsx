@@ -129,7 +129,7 @@ function RoomDropdownMenu({
                     <Ellipsis className="cursor-pointer" />
                 </DropdownMenuTrigger>
 
-                <DropdownMenuContent className="font-outfit">
+                <DropdownMenuContent className="font-main">
                     <DropdownMenuItem
                         onClick={() => fileInputRef.current?.click()}
                         className="flex items-center gap-4"

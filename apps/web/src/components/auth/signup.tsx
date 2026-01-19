@@ -65,7 +65,7 @@ function SignUp() {
     }
 
     return (
-        <div className=" flex items-center justify-center bg-secondary pb-4 font-poppins" >
+        <div className=" flex items-center justify-center bg-secondary pb-4 font-second" >
             <Card className="w-full max-w-xs sm:max-w-sm  bg-transparent shadow-none">
                
                 <CardContent className="space-y-4 px-0"  >

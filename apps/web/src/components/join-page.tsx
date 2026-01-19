@@ -41,10 +41,10 @@ function JoinPage() {
     return (
         <>
             <div className="flex flex-col items-center justify-center min-h-[calc(100vh-5rem)] px-4 sm:px-6">
-                <h2 className="text-2xl font-semibold text-foreground font-poppins text-center">
+                <h2 className="text-2xl font-semibold text-foreground font-second text-center">
                     Projects you are invited to
                 </h2>
-                <p className="text-xl text-foreground font-poppins mb-5 text-center">
+                <p className="text-xl text-foreground font-second mb-5 text-center">
                     will appear here
                 </p>
                 <Button
@@ -53,7 +53,7 @@ function JoinPage() {
                     className="mb-12 font-poppins"
                     onClick={() => setIsPopupOpen(true)}
                 >
-                    <span className="font-poppins">
+                    <span className="font-second">
                         Start building
                     </span>
                 </Button>
@@ -85,7 +85,7 @@ function JoinPage() {
                                         </svg>
                                     </div>
                                     <div className="flex-1">
-                                        <div className="text-white/90 text-sm font-medium font-poppins">
+                                        <div className="text-white/90 text-sm font-medium font-second">
                                             Join the project
                                         </div>
                                     </div>

@@ -8,7 +8,7 @@ import { Layers2 } from 'lucide-react'
 
 function page() {
   return (
-    <div className="bg-secondary h-screen flex overflow-hidden font-poppins">
+    <div className="bg-secondary h-screen flex overflow-hidden font-second">
 
       <Link
         href="/"
@@ -24,7 +24,7 @@ function page() {
 
           <div className="w-full max-w-md mx-auto pb-4">
             <Link
-              href={"http://localhost:3001/api/auth/google"}
+              href={`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/auth/google`}
               className="w-full block"
             >
               <Button
@@ -80,7 +80,7 @@ function page() {
 
         <div className="absolute inset-0 bg-black/40" />
 
-        <div className="absolute bottom-16 left-12 right-12 text-white space-y-1 font-poppins">
+        <div className="absolute bottom-16 left-12 right-12 text-white space-y-1 font-second">
           <h1 className="text-4xl font-semibold leading-tight">
             Bring your ideas to life.
           </h1>

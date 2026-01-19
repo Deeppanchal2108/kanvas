@@ -61,19 +61,19 @@ function StarredPage() {
             {sortedRooms.length === 0 ? (
                 <>
                     <div className="flex flex-col mt-[-65px] items-center justify-center min-h-[calc(100vh-5rem)] px-4 sm:px-6">
-                        <h2 className="text-2xl font-semibold text-foreground font-poppins text-center">
+                        <h2 className="text-2xl font-semibold text-foreground font-second text-center">
                             Star projects to access them 
                         </h2>
-                        <p className="text-xl text-foreground font-poppins mb-5 text-center">
+                        <p className="text-xl text-foreground font-second mb-5 text-center">
                             quickly from any workspace
                         </p>
                         <Button
                             variant="outline"
                             size="lg"
-                            className="mb-12 font-poppins"
+                            className="mb-12 font-second"
                            
                         >
-                            <span className="font-poppins">
+                            <span className="font-second">
                                 Browse projects
                             </span>
                         </Button>
@@ -105,7 +105,7 @@ function StarredPage() {
                                                 </svg>
                                             </div>
                                             <div className="flex-1">
-                                                <div className="text-white/90 text-sm font-medium font-poppins">
+                                                <div className="text-white/90 text-sm font-medium font-second">
                                                     Star a project
                                                 </div>
                                             </div>

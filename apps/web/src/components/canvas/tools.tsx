@@ -63,7 +63,7 @@ export interface Room{
 
     return (
         <div
-            className={`flex flex-row bg-sidebar-accent  h-13 sm:h-15 w-[340px] sm:w-[370px]  md:w-[410px] rounded-[12px] mt-4 items-center justify-around cursor-pointer px-1 font-outfit`}
+            className={`flex flex-row bg-sidebar-accent  h-13 sm:h-15 w-[340px] sm:w-[370px]  md:w-[410px] rounded-[12px] mt-4 items-center justify-around cursor-pointer px-1 font-main`}
         >
             <Button
                 variant="ghost"

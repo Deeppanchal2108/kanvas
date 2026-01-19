@@ -93,7 +93,7 @@ function ShareBtn({room }:{
                     </Button>
                 </PopoverTrigger>
 
-                <PopoverContent className="w-80 border-none mt-3 p-4 font-poppins">
+                <PopoverContent className="w-80 border-none mt-3 p-4 font-main">
                     <div className="space-y-6">
 
                         {/* <div>

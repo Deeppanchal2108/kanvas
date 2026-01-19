@@ -47,7 +47,7 @@ function RenameDialog({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-[400px] font-poppins bg-secondary">
+            <DialogContent className="sm:max-w-[400px] font-second bg-secondary">
                 <form onSubmit={handleSubmit}>
                     <DialogHeader>
                         <DialogTitle>Rename Room</DialogTitle>
