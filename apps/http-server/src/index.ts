@@ -35,7 +35,8 @@ app.use(helmet());
 
 app.use(
     cors({
-        origin: ["https://kanvas-coral.vercel.app", "http://localhost:3000"],
+        origin: ["https://kanvas.website", "http://localhost:3000"]
+,
         credentials: true,
            allowedHeaders: ["Content-Type", "Authorization"],
     })
@@ -52,9 +53,11 @@ const isProd = process.env.COOKIE === "prod";
 const cookieConfig = {
     httpOnly: true,
     secure: isProd,
-    sameSite: (isProd ? "none" : "lax") as "none" | "lax",
+    sameSite: "lax" as const,
     // partitioned: true,  
+    path: "/",
     maxAge: 1000 * 60 * 60 * 24 * 4,
+    domain: ".kanvas.website", 
 };
 
 
