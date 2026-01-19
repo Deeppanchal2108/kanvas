@@ -47,11 +47,11 @@ app.use(cookieParser());
 app.use(passport.initialize());
 
 
-const isProd = process.env.NODE_ENV === "production";
+const isProd = process.env.COOKIE === "prod";
 
 const cookieConfig = {
     httpOnly: true,
-    secure: isProd,
+    secure: true,
     sameSite: (isProd ? "none" : "lax") as "none" | "lax",
     maxAge: 1000 * 60 * 60 * 24 * 4,
 };
