@@ -51,8 +51,9 @@ const isProd = process.env.COOKIE === "prod";
 
 const cookieConfig = {
     httpOnly: true,
-    secure: true,
+    secure: isProd,
     sameSite: (isProd ? "none" : "lax") as "none" | "lax",
+    partitioned: true,  
     maxAge: 1000 * 60 * 60 * 24 * 4,
 };
 
