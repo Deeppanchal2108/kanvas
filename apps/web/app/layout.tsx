@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 
-
+import Script from "next/script";
 import { Outfit, Poppins } from "next/font/google"
 
 import localFont from "next/font/local";
@@ -56,6 +56,13 @@ export default function RootLayout({
         >
 
           {children}
+
+          <Script
+            src="https://cloud.umami.is/script.js"
+            data-website-id="6f25d587-4d36-45de-92d0-3089fca82604"
+            strategy="afterInteractive"
+          />
+
           <Toaster />
         </ThemeProvider>
       </body>
