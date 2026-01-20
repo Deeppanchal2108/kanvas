@@ -162,7 +162,7 @@ export function AIAssistantSheet({ game }: { game: any }) {
                     <Sparkles width={20} height={20} strokeWidth={2} />
                 </Button>
             </SheetTrigger>
-            <SheetContent className="w-full sm:max-w-[400px] p-0 flex flex-col bg-[#0a0a0a] border-l border-border font-second h-full">
+            <SheetContent className="w-full sm:max-w-[400px] p-0 flex flex-col bg-[#0a0a0a] border-l border-border font-second h-[100dvh]">
                 <SheetHeader className="px-6 py-4 border-b border-border shrink-0">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
@@ -257,6 +257,9 @@ export function AIAssistantSheet({ game }: { game: any }) {
                                 onKeyDown={handleKeyDown}
                                 disabled={isLoading}
                                 className="pr-20 bg-muted/50 border-border focus-visible:ring-1 focus-visible:ring-primary"
+                                onFocus={(e) => {
+                                    e.target.scrollIntoView({ behavior: "smooth", block: "center" })
+                                }}
                             />
                             <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
                                 <Button
