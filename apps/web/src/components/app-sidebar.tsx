@@ -12,6 +12,7 @@ import {
    
     type LucideIcon,
 } from "lucide-react"
+import { useSidebar } from "@/components/ui/sidebar"
 
 import {
     Sidebar,
@@ -60,11 +61,27 @@ const sidebarData: SidebarSection[] = [
 export function AppSidebar() {
     const pathname = usePathname()
 
+
+    const {
+        state,
+        open,
+        setOpen,
+        openMobile,
+        setOpenMobile,
+        isMobile,
+        toggleSidebar,
+    } = useSidebar()
     const isActive = (href: string) => {
         
         if (pathname === href) return true
         if (href === "/dashboard") return false
         return pathname.startsWith(href + "/")
+    }
+
+    const handleNavClick = () => {
+        if (isMobile) {
+            setOpenMobile(false)
+        }
     }
 
     return (
@@ -97,7 +114,8 @@ export function AppSidebar() {
 
                                     return (
                                         <SidebarMenuItem key={item.title}>
-                                            <SidebarMenuButton asChild>
+                                            <SidebarMenuButton asChild
+                                                onClick={handleNavClick}>
                                                 <Link
                                                     href={item.href}
                                                     className={`

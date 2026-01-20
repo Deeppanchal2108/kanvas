@@ -88,13 +88,12 @@ function Canvas({ socket, roomId, sharedKey }: Props) {
             ></canvas>
 
             <div
-                className={`absolute z-10 select-none 
-        ${panningStatus ? "pointer-events-none" : "pointer-events-auto"}
-       
-        left-4 bottom-16 
-    
-        lg:left-auto lg:bottom-auto lg:right-4 lg:top-4`}
+                className={`fixed z-50 select-none
+    ${panningStatus ? "pointer-events-none" : "pointer-events-auto"}
+    left-4 bottom-6
+    lg:left-auto lg:bottom-auto lg:right-4 lg:top-4`}
             >
+
                 <Link href="/dashboard">
                     <Button
                         variant="outline"
@@ -107,7 +106,7 @@ function Canvas({ socket, roomId, sharedKey }: Props) {
             </div>
 
             <div
-                className={`absolute left-1/2 transform -translate-x-1/2 z-10 ${panningStatus ? "pointer-events-none" : "pointer-events-auto"} select-none`}
+                className={`fixed left-1/2 transform -translate-x-1/2 z-10 ${panningStatus ? "pointer-events-none" : "pointer-events-auto"} select-none`}
             >
                 <Tools
                     selectedTool={selectedTool}
@@ -118,9 +117,11 @@ function Canvas({ socket, roomId, sharedKey }: Props) {
             </div>
 
             <div
-                className={`absolute right-4 sm:bottom-4 bottom-16 z-10 ${panningStatus ? "pointer-events-none" : "pointer-events-auto"
-                    } select-none`}
+                className={`fixed right-4 bottom-6 z-50
+    ${panningStatus ? "pointer-events-none" : "pointer-events-auto"}
+    select-none`}
             >
+
                 <AIAssistantSheet game={ game} />
             </div>
         </div>

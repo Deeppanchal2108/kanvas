@@ -46,7 +46,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} ${outfit.variable} ${poppins.variable}  antialiased `}>
-      <body className="bg-secondary" >
+      <body className="bg-secondary overflow-hidden" >
 
         <ThemeProvider
           attribute="class"
