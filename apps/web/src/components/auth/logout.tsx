@@ -4,7 +4,8 @@ import React from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import api from "@/lib/api";
-import { Button } from "../ui/button";
+import { Button } from "@/components/ui/button"
+
 
 function Logout() {
     const router = useRouter();

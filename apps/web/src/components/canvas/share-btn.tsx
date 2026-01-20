@@ -8,12 +8,12 @@ import {
 import { toast } from 'sonner'
 import { Copy, Share2, Check } from 'lucide-react'
 import { Switch } from '@/components/ui/switch'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import { Room } from './tools'
 import { AxiosError } from 'axios'
-
+import { cn } from '@/lib/utils'
 import api from '@/lib/api'
 
 
@@ -83,17 +83,17 @@ function ShareBtn({room }:{
         <div>
             <Popover>
                 <PopoverTrigger asChild>
-                    <Button
-                        variant="ghost"
-                        className={`${baseBtn} hover:!bg-primary/30`}
+                    <button
+                        type="button"
+                        className={cn(
+                            buttonVariants({ variant: "ghost" }),
+                            baseBtn
+                        )}
                     >
-                        <div className="relative">
-                            <Share2 width={16} height={16} strokeWidth={2} />
-                        </div>
-                    </Button>
+                        <Share2 width={16} height={16} />
+                    </button>
                 </PopoverTrigger>
-
-                <PopoverContent className="w-80 border-none mt-3 p-4 font-main">
+                <PopoverContent sideOffset={8} className="w-80 border-none mt-3 p-4 font-main z-[9999]">
                     <div className="space-y-6">
 
                         {/* <div>

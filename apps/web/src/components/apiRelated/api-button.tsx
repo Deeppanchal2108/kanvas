@@ -1,6 +1,7 @@
 "use client"
 import React from "react"
-import { Button } from "../ui/button"
+import { Button } from "@/components/ui/button"
+
 import { Key } from "lucide-react"
 import ApiKeyDialog from "./apikey-dialog"
 import api from "@/lib/api"

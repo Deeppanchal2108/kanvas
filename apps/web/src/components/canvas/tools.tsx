@@ -13,7 +13,8 @@ import {
     Heading 
 } from "lucide-react";
 import ShareBtn from "./share-btn";
-import { Button } from "../ui/button";
+import { Button } from "@/components/ui/button"
+
 
 
 export interface Room{

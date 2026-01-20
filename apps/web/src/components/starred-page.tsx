@@ -5,7 +5,8 @@ import RoomCard from './room-card'
 import api from '@/lib/api'
 import { toast } from 'sonner'
 import SelectSortOrder from './select-order'
-import { Button } from './ui/button'
+import { Button } from "@/components/ui/button"
+
 import { Room } from './home-page'
 import { RoomCardSkeleton } from './skeleton-room-loader'
 

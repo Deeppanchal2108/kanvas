@@ -2,7 +2,8 @@
 import React, { useEffect, useState } from 'react'
 import { useRef } from 'react'
 import { ArrowLeft } from 'lucide-react'
-import { Button } from '../ui/button'
+import { Button } from "@/components/ui/button"
+
 interface Props {
     socket: WebSocket | null,
     roomId: string,

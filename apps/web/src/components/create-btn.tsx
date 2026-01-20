@@ -1,6 +1,7 @@
 import React from 'react'
 import { Plus } from 'lucide-react'
-import { Button } from './ui/button'
+import { Button } from "@/components/ui/button"
+
 function CreateBtn({ onOpen }: { onOpen: () => void }) {
     return (
         <div
