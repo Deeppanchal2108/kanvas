@@ -8,7 +8,7 @@ import api from '@/lib/api'
 import { toast } from 'sonner'
 import  SelectSortOrder  from './select-order'
 import SelectVisibility from './select-visibility'
-
+import { RoomCardSkeleton } from './skeleton-room-loader'
 
  export interface Room {
   id: string
@@ -28,7 +28,7 @@ function HomePage() {
   const [sort, setSort] = useState<'newest' | 'oldest'>('newest')
   const [visibility, setVisibility] =
     useState<'all' | 'public' | 'private'>('all')
-
+  const [loading, setLoading] = useState(true)
   const BANNERS = ['/banner1.png', '/banner2.png', '/banner3.png'];
 
   const getRandomBanner = () => BANNERS[Math.floor(Math.random() * BANNERS.length)];
@@ -36,6 +36,7 @@ function HomePage() {
   useEffect(() => {
     const getRooms = async () => {
       try {
+        setLoading(true)
         const res = await api.get('/user/rooms')
 
 
@@ -55,6 +56,9 @@ function HomePage() {
       } catch (err) {
         console.error(err)
         toast.error('Failed to fetch rooms')
+      }
+      finally{
+        setLoading(false)
       }
     }
 
@@ -109,10 +113,16 @@ function HomePage() {
           onOpenChange={setOpen}
           onSubmit={onSubmit}
         />
+        {loading ? (
+          Array.from({ length: 5 }).map((_, i) => (
+            <RoomCardSkeleton key={i} />
+          ))
+        ) : (
+          filteredRooms.map(({ roomKey, ...room }) => (
+            <RoomCard key={room.id} {...room} />
+          ))
+        )}
 
-        {filteredRooms.map(({ roomKey, ...room }) => (
-          <RoomCard  key={room.id} {...room} />
-        ))}
       </div>
     </div>
   )

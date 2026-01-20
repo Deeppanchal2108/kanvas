@@ -7,10 +7,13 @@ import { toast } from 'sonner'
 import SelectSortOrder from './select-order'
 import { Button } from './ui/button'
 import { Room } from './home-page'
+import { RoomCardSkeleton } from './skeleton-room-loader'
+
 
 function StarredPage() {
     const [rooms, setRooms] = useState<Room[]>([])
     const [sort, setSort] = useState<'newest' | 'oldest'>('newest')
+    const[ loading , setLoading] = useState(true)
 
     const BANNERS = ['/banner1.png', '/banner2.png', '/banner3.png'];
 
@@ -20,6 +23,8 @@ function StarredPage() {
     useEffect(() => {
         const getStarredRooms = async () => {
             try {
+                setLoading(true)
+
                 const res = await api.get('/user/starred-rooms')
 
                 const mappedRooms: Room[] = res.data.rooms.map((room: any) => ({
@@ -39,6 +44,9 @@ function StarredPage() {
                 console.error(err)
                 toast.error('Failed to fetch starred rooms')
             }
+            finally {
+                setLoading(false)
+            }
         }
 
         getStarredRooms()
@@ -54,14 +62,21 @@ function StarredPage() {
 
     return (
         <div className="px-8 py-5 sm:px-7 lg:px-20">
-            {sortedRooms.length > 0 && (
+            {!loading && sortedRooms.length > 0 && (
                 <div className="flex items-center justify-end gap-3 mb-6">
                     <SelectSortOrder value={sort} onChange={setSort} />
                 </div>
             )}
 
+            {loading && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 sm:gap-x-7 gap-y-6">
+                    {Array.from({ length: 6 }).map((_, i) => (
+                        <RoomCardSkeleton key={i} />
+                    ))}
+                </div>
+            )}
 
-            {sortedRooms.length === 0 ? (
+            {!loading && sortedRooms.length === 0 ? (
                 <>
                     <div className="flex flex-col mt-[-65px] items-center justify-center min-h-[calc(100vh-5rem)] px-4 sm:px-6">
                         <h2 className="text-2xl font-semibold text-foreground font-second text-center">

@@ -8,7 +8,7 @@ import {
 import { Ellipsis, PencilLine, Trash , Edit } from "lucide-react"
 import React from "react"
 
-import { useState , useRef } from "react"
+import { useState } from "react"
 
 import DeleteDialog from "./delete-dialog"
 import RenameDialog from "./rename-dialog"
@@ -34,8 +34,9 @@ function RoomDropdownMenu({
     const [deleteOpen, setDeleteOpen] = useState(false)
     const [renameOpen, setRenameOpen] = useState(false)
     const [loading, setLoading] = useState(false)
-    
-    const fileInputRef = useRef<HTMLInputElement | null>(null)
+    const [menuOpen, setMenuOpen] = useState(false)
+
+    // const fileInputRef = useRef<HTMLInputElement | null>(null)
     
     const handleDelete = async () => {
         try {
@@ -87,6 +88,7 @@ function RoomDropdownMenu({
 
         try {
             setLoading(true)
+            setMenuOpen(false)
 
             const formData = new FormData()
             formData.append("file", file)
@@ -109,36 +111,42 @@ function RoomDropdownMenu({
             toast.error("Failed to update thumbnail")
         } finally {
             setLoading(false)
-            if (fileInputRef.current) {
-                fileInputRef.current.value = "" 
-            }
+            // if (fileInputRef.current) {
+            //     fileInputRef.current.value = "" 
+            // }
         }
     }
 
     return (
         <>
-            <Input
+            {/* <Input
                 ref={fileInputRef}
                 type="file"
                 accept="image/*"
                 hidden
                 onChange={handleThumbnailChange}
-            />
-            <DropdownMenu>
+            /> */}
+            <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
                 <DropdownMenuTrigger>
                     <Ellipsis className="cursor-pointer" />
                 </DropdownMenuTrigger>
 
                 <DropdownMenuContent className="font-main">
-                    <DropdownMenuItem
-                        onClick={() => fileInputRef.current?.click()}
-                        className="flex items-center gap-4"
-                        disabled={loading}
-                    
-                    >
-                        <Edit className="h-4 w-4" />
-                        Edit thumbnail
+                    <DropdownMenuItem asChild disabled={loading}
+                        onSelect={(e) => e.preventDefault()}>
+                        <label className="flex items-center gap-4 cursor-pointer w-full">
+                            <Edit className="h-4 w-4" />
+                            Edit thumbnail
+
+                            <Input
+                                type="file"
+                                accept="image/*"
+                                className="hidden"
+                                onChange={handleThumbnailChange}
+                            />
+                        </label>
                     </DropdownMenuItem>
+
                     <DropdownMenuItem
                         onClick={() => setRenameOpen(true)}
                         className="flex items-center gap-4"
