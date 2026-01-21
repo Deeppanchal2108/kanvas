@@ -121,7 +121,7 @@ export async function runCanvasAgent(rawInput: unknown, userId: string) {
 
     }
 
-    console.log("Parsed JSON before Zod:", JSON.stringify(parsed, null, 2));
+    // console.log("Parsed JSON before Zod:", JSON.stringify(parsed, null, 2));
 
     try {
         return AgentOutputSchema.parse(parsed);

@@ -251,7 +251,7 @@ function terminateConnection(userId: string, ws: WebSocket, reason: string) {
         ws.terminate();
     } catch (error) {
 
-        console.log("something went wrong while terminating the connection ")
+        // console.log("something went wrong while terminating the connection ")
     }
 
 

@@ -124,7 +124,7 @@ export function AIAssistantSheet({ game }: { game: any }) {
             setMessages((prev) => [...prev.filter(m => m.id !== "loading"), aiMsg]);
 
             if (data.actions && Array.isArray(data.actions)) {
-                console.log("into the if section : ", data.actions)
+                // console.log("into the if section : ", data.actions)
                 game.applyAiActions(data.actions);
             }
 

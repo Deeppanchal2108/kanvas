@@ -107,7 +107,7 @@ function RoomDropdownMenu({
             toast.success("Thumbnail updated")
 
         } catch (error: any) {
-            console.log(error )
+            // console.log(error )
             toast.error("Failed to update thumbnail")
         } finally {
             setLoading(false)

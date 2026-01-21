@@ -29,7 +29,7 @@ function AllProjects() {
             try {
                 setLoading(true)
                 const res = await api.get('/user/rooms')
-                console.log("here are rooms ", res.data.rooms)
+                // console.log("here are rooms ", res.data.rooms)
 
                 const mappedRooms: Room[] = res.data.rooms.map((room: any) => ({
                     id: room.id,

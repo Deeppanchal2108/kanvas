@@ -8,7 +8,7 @@ export async function getExistingShape(roomId: string, sharedKey: string) {
         const response = await axios.get(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/user/chat/${roomId}?sharedKey=${sharedKey}`, {
             withCredentials: true
         });
-        console.log("Response data:", response.data);
+        // console.log("Response data:", response.data);
         const messages = response.data.messages;
 
         const shapes = messages.map((x: { message: string; id: number }) => {
@@ -20,7 +20,7 @@ export async function getExistingShape(roomId: string, sharedKey: string) {
 
         return shapes;
     } catch (error) {
-        console.log("Error fetching existing shapes:", error);
+        // console.log("Error fetching existing shapes:", error);
         return [];
     }
 }
