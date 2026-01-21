@@ -1,39 +1,47 @@
 "use client"
 import React, { useRef } from "react"
 import { motion, useScroll, useTransform } from "motion/react"
+import Image from "next/image"
 
 export default function HorizontalScrollSection() {
     const sectionRef = useRef<HTMLDivElement>(null)
     const { scrollYProgress } = useScroll({
         target: sectionRef,
-        offset: ["start end", "end start"], // Changed from ["start start", "end start"]
+        offset: ["start end", "end start"],
     })
 
     /* ---------------- MOTION ---------------- */
     // Cards move fully until LAST card is visible
     const cardsX = useTransform(
         scrollYProgress,
-        [0.25, 1], // Changed from [0.1, 1] - starts later
+        [0.25, 1],
         ["0%", "-90%"]
     )
     // Text moves SAME direction, faster → exits earlier
     const textX = useTransform(
         scrollYProgress,
-        [0.25, 0.6], // Changed from [0, 0.45]
+        [0.25, 0.6],
         ["0%", "-85%"]
     )
     const textOpacity = useTransform(
         scrollYProgress,
-        [0.25, 0.5], // Changed from [0, 0.3]
+        [0.25, 0.5],
         [1, 0]
     )
+
+    const images = [
+        { src: "/s1.png", alt: "Workspace 1" },
+        { src: "/s2.png", alt: "Workspace 2" },
+        { src: "/s3.png", alt: "Workspace 3" },
+        { src: "/s4.png", alt: "Workspace 4" },
+    ]
 
     return (
         <section
             ref={sectionRef}
             className="relative h-[420vh] bg-secondary"
         >
-            <div className="sticky top-0 h-screen overflow-hidden flex items-center"> {/* Changed back to items-center */}
+            <div className="sticky top-0 h-screen overflow-hidden flex items-center">
                 <div className="flex w-full">
                     {/* Text Block */}
                     <motion.div
@@ -51,7 +59,7 @@ export default function HorizontalScrollSection() {
                         </h2>
                     </motion.div>
 
-                    {/* CARDS - Responsive */}
+                    {/* IMAGES - Responsive */}
                     <motion.div
                         style={{ x: cardsX }}
                         className="
@@ -60,9 +68,9 @@ export default function HorizontalScrollSection() {
                             pr-[20vw]
                         "
                     >
-                        {[1, 2, 3, 4, 5].map((item) => (
+                        {images.map((image, index) => (
                             <div
-                                key={item}
+                                key={index}
                                 className="
                                     h-[400px] w-[300px]
                                     sm:h-[450px] sm:w-[400px]
@@ -70,15 +78,18 @@ export default function HorizontalScrollSection() {
                                     lg:h-[600px] lg:w-[900px]
                                     flex-shrink-0
                                     rounded-xl
-                                    bg-neutral-800
-                                    text-white
-                                    flex
-                                    items-center
-                                    justify-center
-                                    text-2xl md:text-3xl
+                                    overflow-hidden
+                                    relative
+                                    bg-[#282c2f]
                                 "
                             >
-                                Card {item}
+                                <Image
+                                    src={image.src}
+                                    alt={image.alt}
+                                    fill
+                                    className="object-contain"
+                                    sizes="(max-width: 640px) 300px, (max-width: 768px) 400px, (max-width: 1024px) 600px, 900px"
+                                />
                             </div>
                         ))}
                     </motion.div>

@@ -20,7 +20,7 @@ function AllProjects() {
 
     
     
-    const BANNERS = ['/banner1.png', '/banner2.png', '/banner3.png', ];
+    const BANNERS = ['/banner1.png' ];
 
     const getRandomBanner = () => BANNERS[Math.floor(Math.random() * BANNERS.length)];
 

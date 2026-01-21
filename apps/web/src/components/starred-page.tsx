@@ -17,7 +17,7 @@ function StarredPage() {
     const [sort, setSort] = useState<'newest' | 'oldest'>('newest')
     const[ loading , setLoading] = useState(true)
 
-    const BANNERS = ['/banner1.png', '/banner2.png', '/banner3.png'];
+    const BANNERS = ['/banner1.png'];
 
     const getRandomBanner = () => BANNERS[Math.floor(Math.random() * BANNERS.length)];
 
