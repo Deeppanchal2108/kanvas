@@ -3,7 +3,7 @@ import Link from "next/link"
 
 function Footer() {
     return (
-        <footer className="mt-16 w-full border-t font-outfit text-foreground">
+        <footer className="mt-16 w-full border-t font-main text-foreground">
             <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
 
                 <div className="grid mx-auto ml-10 sm:ml-18 md:ml-25 lg:ml-40 grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr]">
@@ -21,7 +21,7 @@ function Footer() {
                         </p>
                     </div>
                     <div>
-                        <h3 className="mb-4 text-lg font-semibold font-pop">
+                        <h3 className="mb-4 text-lg font-semibold font-main">
                             Explore
                         </h3>
                         <ul className="space-y-3 text-sm text-muted-foreground">
@@ -31,7 +31,7 @@ function Footer() {
                         </ul>
                     </div>
                     <div>
-                        <h3 className="mb-4 text-lg font-semibold font-pop">
+                        <h3 className="mb-4 text-lg font-semibold font-main">
                             Connect
                         </h3>
                         <ul className="space-y-3 text-sm text-muted-foreground">

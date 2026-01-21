@@ -12,7 +12,7 @@ function TextUnderFooter() {
                             fadeStop={72}
                             grainBaseOpacity={0.22}
                             grainHoverOpacity={0.6}
-                            className=" leading-[0.8] tracking-tight"
+                            className=" leading-[0.8] tracking-tight font-main"
                         />
 
 

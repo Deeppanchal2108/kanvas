@@ -6,6 +6,7 @@ import api from '@/lib/api'
 import { toast } from 'sonner'
 import SelectSortOrder from './select-order'
 import { Button } from "@/components/ui/button"
+import Link from 'next/link'
 
 import { Room } from './home-page'
 import { RoomCardSkeleton } from './skeleton-room-loader'
@@ -86,6 +87,7 @@ function StarredPage() {
                         <p className="text-xl text-foreground font-second mb-5 text-center">
                             quickly from any workspace
                         </p>
+                        <Link href={"/dashboard/all"}>
                         <Button
                             variant="outline"
                             size="lg"
@@ -95,7 +97,8 @@ function StarredPage() {
                             <span className="font-second">
                                 Browse projects
                             </span>
-                        </Button>
+                            </Button>
+                        </Link>
 
                         <div className="relative w-full max-w-xs sm:max-w-sm md:max-w-md">
                             <div className="relative aspect-[5/3]">

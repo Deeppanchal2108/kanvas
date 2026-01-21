@@ -1,10 +1,11 @@
+"use client";
 
+import { motion } from "motion/react";
 
 export default function VideoDialog() {
     return (
-
         <section className="relative -mt-40 pb-24 px-4">
-            <video
+            <motion.video
                 src="/demo.mp4"
                 autoPlay
                 muted
@@ -12,7 +13,11 @@ export default function VideoDialog() {
                 controls
                 playsInline
                 className="mx-auto w-full max-w-5xl rounded-2xl shadow-2xl object-cover"
+                initial={{ opacity: 0, y: 60 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, ease: "easeOut" }}
+                viewport={{ once: true, margin: "-100px" }}
             />
         </section>
-    )
+    );
 }
