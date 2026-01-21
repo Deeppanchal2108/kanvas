@@ -5,7 +5,7 @@ import { nanoid } from "nanoid";
 export async function getExistingShape(roomId: string, sharedKey: string) {
     
     try {
-        const response = await axios.get(`${process.env.NEXT_PUBLIC_API_BASE_URL}/user/chat/${roomId}?sharedKey=${sharedKey}`, {
+        const response = await axios.get(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/user/chat/${roomId}?sharedKey=${sharedKey}`, {
             withCredentials: true
         });
         console.log("Response data:", response.data);
