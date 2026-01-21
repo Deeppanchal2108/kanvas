@@ -6,24 +6,25 @@ export default function HorizontalScrollSection() {
     const sectionRef = useRef<HTMLDivElement>(null)
     const { scrollYProgress } = useScroll({
         target: sectionRef,
-        offset: ["start start", "end start"],
+        offset: ["start end", "end start"], // Changed from ["start start", "end start"]
     })
 
+    /* ---------------- MOTION ---------------- */
     // Cards move fully until LAST card is visible
     const cardsX = useTransform(
         scrollYProgress,
-        [0.1, 1],
+        [0.25, 1], // Changed from [0.1, 1] - starts later
         ["0%", "-90%"]
     )
     // Text moves SAME direction, faster → exits earlier
     const textX = useTransform(
         scrollYProgress,
-        [0, 0.45],
+        [0.25, 0.6], // Changed from [0, 0.45]
         ["0%", "-85%"]
     )
     const textOpacity = useTransform(
         scrollYProgress,
-        [0, 0.3],
+        [0.25, 0.5], // Changed from [0, 0.3]
         [1, 0]
     )
 
@@ -32,9 +33,9 @@ export default function HorizontalScrollSection() {
             ref={sectionRef}
             className="relative h-[420vh] bg-secondary"
         >
-            <div className="sticky top-0 h-screen overflow-hidden flex items-start pt-12 md:pt-16 lg:pt-20">
+            <div className="sticky top-0 h-screen overflow-hidden flex items-center"> {/* Changed back to items-center */}
                 <div className="flex w-full">
-                    {/* Text Block - now aligned to top */}
+                    {/* Text Block */}
                     <motion.div
                         style={{ x: textX, opacity: textOpacity }}
                         className="

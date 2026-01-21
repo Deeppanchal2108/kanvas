@@ -86,7 +86,7 @@ export const TextHoverEffect = ({
                     textAnchor="middle"
                     dominantBaseline="middle"
                     strokeWidth="0.5"
-                    className="fill-transparent stroke-neutral-300/60 font-sans text-7xl font-black dark:stroke-neutral-600/60"
+                    className="fill-transparent stroke-neutral-300/60 font-main text-7xl font-black dark:stroke-neutral-600/60"
                     initial={{ strokeDashoffset: 1000, strokeDasharray: 1000 }}
                     animate={{
                         strokeDashoffset: 0,
@@ -109,7 +109,7 @@ export const TextHoverEffect = ({
                     fill="url(#textGradient)"
                     mask="url(#textMask)"
                     filter={hovered ? "url(#glow)" : "none"}
-                    className="font-sans text-7xl font-black"
+                    className="font-main text-7xl font-black"
                     animate={{
                         scale: hovered ? 1.02 : 1,
                     }}
@@ -175,7 +175,7 @@ export function GrainFadeText({
                         dominantBaseline="middle"
                         fontFamily="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
                         fontWeight={700}
-                        fontSize="320" // Γ£à fixed size inside viewBox coordinates
+                        fontSize="320" 
                     >
                         {text}
                     </text>

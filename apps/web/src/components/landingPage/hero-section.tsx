@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button"
 import VideoDialog from './video-dialog'
 const FILLED_SQUARES: [number, number][] = [
 
-    [8, 0], [10, 0], [28, 0], [32, 0],
+    [3, 0], [5, 0], [28, 0], [32, 0],
 
 
 
@@ -65,21 +65,8 @@ function HeroSection() {
                 </Link>
 
                 <div className="flex items-center gap-8 font-main">
-                    <Link
-                        href="/pricing"
-                        className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-                    >
-                        Pricing
-                    </Link>
-
-                  
-                    <Link
-                        href="/case-studies"
-                        className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-                    >
-                        Case studies
-                    </Link>
-
+                   
+                 
                     <Link
                         href="/sign-up"
                         className="text-sm text-foreground transition-colors flex items-center gap-2 "

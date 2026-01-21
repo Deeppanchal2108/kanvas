@@ -14,7 +14,7 @@ export default function Home() {
       title: "Draw together, live",
       text:
         "Work with your team in real time on the same canvas. See changes instantly and brainstorm visually.",
-      image: "/aa.png",
+      image: "/one.png",
     },
     {
       tag: "Create",
@@ -22,7 +22,7 @@ export default function Home() {
       title: "Freehand & structured drawing",
       text:
         "Sketch freely or use shapes, text, and connectors to turn ideas into clear visuals.",
-      image: "/aa.png",
+      image: "/two.png",
     },
     {
       tag: "AI",
@@ -30,16 +30,9 @@ export default function Home() {
       title: "Design with AI help",
       text:
         "Describe what you want and let AI assist you in creating layouts, diagrams, and visuals.",
-      image: "/aa.png",
+      image: "/three.png",
     },
-    {
-      tag: "Learn",
-      icon: "brain",
-      title: "Think and learn visually",
-      text:
-        "Explain concepts, teach others, and understand faster using visual thinking.",
-      image: "/aa.png",
-    },
+    
   ] as const;
 
   return (
