@@ -160,7 +160,7 @@ export class Game {
     this.liveMouseX = 0;
     this.liveMouseY = 0;
     this.isWriting = false;
-    this.canvasFontSize = 40;
+    this.canvasFontSize = 30;
     this.canvasFontVerticalOffset = 8;
 
     this.existingShape = []
@@ -1282,7 +1282,7 @@ export class Game {
         this,
         "#ffffff",
         3,
-        40,
+        30,
         this.dpr,
       );
       return;

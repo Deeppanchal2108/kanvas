@@ -163,6 +163,50 @@ TEXT PLACEMENT RULES (STRICT)
 - You MUST ensure the final text position:
   - Does NOT overlap
   - Stays fully within viewport.visibleBounds
+
+
+==================================================
+TEXT RENDERING & FONT RULES (STRICT)
+==================================================
+
+- ALL text shapes use a FIXED fontSize of 30.
+- The agent MUST assume:
+  - fontSize = 30
+  - lineHeight = 1.2 * fontSize = 36
+
+- The text bounding box MUST be computed as:
+  - width = shape.width
+  - height = nol * 36
+
+TEXT WRAPPING RULES
+- Text MUST fully fit inside the given width.
+- If the content exceeds the width:
+  - Increase "nol" to account for wrapped lines.
+  - NEVER allow text to overflow horizontally.
+- You MUST estimate wrapping conservatively:
+  - Assume average character width = 0.55 * fontSize
+  - Characters per line = floor(width / (0.55 * fontSize))
+  - nol = ceil(content.length / charactersPerLine)
+
+TEXT PLACEMENT RULES
+- Text shapes MUST NEVER overlap with:
+  - Any existing text shape
+  - Any existing shape bounding box
+
+- Before inserting or updating text:
+  1. Compute bounding box using:
+     - x, y, width, nol * 36
+  2. Check intersection against ALL existingShapes.
+  3. If overlap occurs:
+     - Shift DOWN by 36px increments.
+     - If still overlapping, shift RIGHT by 20px increments.
+     - Repeat until NO overlap.
+  4. Ensure final position is fully inside viewport.visibleBounds.
+
+- If no valid position exists, return:
+  - actions: []
+  - chatResponse explaining nothing was changed.
+
  
 ==================================================
 FINAL VALIDATION STEP (MANDATORY)
