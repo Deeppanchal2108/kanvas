@@ -12,7 +12,7 @@ dotenv.config()
 const JWT_SECRET = process.env.JWT_SECRET; 
 const PING_TIMEOUT = 30000;
 
-
+const PING_INTERVAL=15000;
 interface User {
     ws: WebSocket,
     rooms: string[],
@@ -243,7 +243,7 @@ function heartbeat(userId: string) {
 
 }
 
-function terminateConnection(userId: string, ws: WebSocket, reason: string) {
+function terminateConnection(userId: string, ws: WebSocket, reason : string) {
 
     try {
 
@@ -266,7 +266,43 @@ function terminateConnection(userId: string, ws: WebSocket, reason: string) {
     }
 }
 
+const pingInterval = setInterval(() => {
+  users.forEach((user) => {
+    if (user.ws.readyState === WebSocket.OPEN) {
+      user.ws.ping();
+      heartbeat(user.userId);
+    } else {
+      terminateConnection( user.userId, user.ws , "no pong received");
+    }
+  });
+}, PING_INTERVAL);
 
+
+function gracefulShutdown() {
+  clearInterval(pingInterval);
+
+  
+  users.forEach((user) => {
+    if (user.ws.readyState === WebSocket.OPEN) {
+      user.ws.close(1001, "Server shutting down");
+    }
+    if (user.pingTimeout) {
+      clearTimeout(user.pingTimeout);
+    }
+  });
+
+
+  wss.close(() => {
+    process.exit(0);
+  });
+
+  setTimeout(() => {
+    process.exit(1);
+  }, 10000);
+}
+
+process.on("SIGINT", gracefulShutdown);
+process.on("SIGTERM", gracefulShutdown);
 
 
 //yet to add here 
