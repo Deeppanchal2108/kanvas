@@ -80,7 +80,7 @@ export default function HorizontalScrollSection() {
                                     rounded-xl
                                     overflow-hidden
                                     relative
-                                    bg-[#282c2f]
+                                    bg-[#f0f0f0]
                                 "
                             >
                                 <Image
