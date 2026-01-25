@@ -6,7 +6,7 @@ export default function VideoDialog() {
     return (
         <section className="relative -mt-40 pb-24 px-4">
             <motion.video
-                src="/b.mp4"
+                src="https://res.cloudinary.com/dvkwkghmy/video/upload/v1769343807/InShot_20260125_165009326_psj54s.mp4"
                 autoPlay
                 muted
                 loop
