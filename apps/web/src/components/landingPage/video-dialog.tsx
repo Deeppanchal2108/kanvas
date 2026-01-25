@@ -6,7 +6,7 @@ export default function VideoDialog() {
     return (
         <section className="relative -mt-40 pb-24 px-4">
             <motion.video
-                src="/demo.mp4"
+                src="/b.mp4"
                 autoPlay
                 muted
                 loop

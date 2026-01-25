@@ -1,6 +1,8 @@
 import { WebSocketServer } from "ws";
 import { WebSocket } from "ws";
 import jwt, { JwtPayload } from "jsonwebtoken";
+import http from "http";
+
 import { prisma } from '@repo/db/client';
 
 // import { JWT_SECRET } from '@repo/backend-common/config';
@@ -79,6 +81,8 @@ type Shape = {
 } | {
     "type": "grab";
 };
+
+
 
 
 // ensures that the number is between some numbers like we can call it sanitizeNumber(50, 0, 100)
@@ -184,8 +188,20 @@ function sanitizeShape(shape: Shape) {
 }
 
 
+const server = http.createServer((req, res) => {
+    if (req.url === "/health") {
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ status: "ok" }));
+        return;
+    }
+
+    res.writeHead(404);
+    res.end();
+});
+
+
 const wss = new WebSocketServer({
-    port: 8080,
+    server,
     clientTracking: true,
     perMessageDeflate: {
         zlibDeflateOptions: {
@@ -749,4 +765,8 @@ wss.on("connection", (ws: WebSocket, request: Request) => {
 
 
 });
-console.log("WebSocket server is running on ws://localhost:8080");
+// console.log("WebSocket server is running on ws://localhost:8080");
+
+server.listen(8080, () => {
+    console.log("HTTP + WebSocket server running on port 8080");
+});
