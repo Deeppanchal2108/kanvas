@@ -34,10 +34,35 @@ const geistMono = localFont({
   variable: "--font-geist-mono",
 });
 
+
 export const metadata: Metadata = {
   title: "Kanvas",
   description: "Similar to excildraw but much more too",
+
+  openGraph: {
+    title: "Kanvas",
+    description: "Similar to excildraw but much more too",
+    url: "https://kanvas.website",
+    siteName: "Kanvas",
+    images: [
+      {
+        url: "https://kanvas.website/og.png",
+        width: 1200,
+        height: 630,
+        alt: "Kanvas preview",
+      },
+    ],
+    type: "website",
+  },
+
+  twitter: {
+    card: "summary_large_image",
+    title: "Kanvas",
+    description: "Similar to excildraw but much more too",
+    images: ["https://kanvas.website/og.png"],
+  },
 };
+
 
 export default function RootLayout({
   children,
