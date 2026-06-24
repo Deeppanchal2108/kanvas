@@ -1,135 +1,138 @@
-# Turborepo starter
+# Kanvas
 
-This Turborepo starter is maintained by the Turborepo core team.
+Kanvas is a real-time collaborative whiteboard — draw shapes, share a room with others, and use an AI assistant to generate or edit shapes on the canvas just by describing what you want.
 
-## Using this example
+It's a [Turborepo](https://turborepo.com/) monorepo with three deployable apps (a Next.js frontend, an Express REST API, and a WebSocket server) and a set of shared packages for the database layer, validation schemas, and UI components.
 
-Run the following command:
+## Features
 
-```sh
-npx create-turbo@latest
+- **Infinite canvas drawing** — rectangle, ellipse, line, freehand pencil, text, selection/grab, and pan/zoom tools.
+- **Real-time collaboration** — shapes drawn by one user are broadcast over WebSockets and persisted, so everyone in a room sees updates live.
+- **Rooms** — create public or private rooms, share a room via a unique key, join other people's rooms, star/favorite rooms, and manage them from a dashboard.
+- **AI canvas assistant** — describe what you want ("make two circles touching each other") and a Gemini-powered agent inspects the current viewport, existing shapes, and chat history, then returns shape insert/update/delete actions that get applied to the canvas.
+- **Auth** — email/password signup and login (JWT in an httpOnly cookie) plus Google OAuth.
+- **Bring your own Gemini key** — users can store their own encrypted Gemini API key to power the AI assistant.
+- **Image uploads** — room cover images via Cloudinary.
+
+## Tech stack
+
+| Layer | Stack |
+|---|---|
+| Frontend (`apps/web`) | Next.js 14, React 19, TypeScript, Tailwind CSS 4, Radix UI, `@ai-sdk/react`, HTML5 Canvas |
+| REST API (`apps/http-server`) | Express 5, Prisma, Passport + Google OAuth, LangChain + LangGraph, Google Gemini, Cloudinary, JWT/bcrypt |
+| Realtime (`apps/ws-server`) | Node.js `ws`, JWT-authenticated WebSocket connections |
+| Database (`packages/db`) | PostgreSQL via Prisma |
+| Shared validation (`packages/common`) | Zod schemas used across frontend and backend |
+| Tooling | pnpm workspaces, Turborepo, ESLint, Prettier, TypeScript |
+
+## Monorepo layout
+
+```
+apps/
+  web/            Next.js frontend — landing page, auth, dashboard, canvas editor
+  http-server/    Express REST API — auth, rooms, chat/shapes, AI agent, uploads
+  ws-server/      WebSocket server — realtime shape sync between room members
+packages/
+  db/                  Prisma schema and client (User, Room, Event, StarredRoom)
+  common/              Shared Zod schemas (auth, room creation, etc.)
+  backend-common/      Shared backend config/secrets helpers
+  ui/                  Shared React components (button, card, code, ...)
+  eslint-config/       Shared ESLint config
+  typescript-config/   Shared tsconfig presets
 ```
 
-## What's inside?
+## Getting started
 
-This Turborepo includes the following packages/apps:
+### Prerequisites
 
-### Apps and Packages
+- Node.js >= 18
+- pnpm 9 (`packageManager` is pinned in the root `package.json`)
+- A PostgreSQL database
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
+### Install
 
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
+```sh
+pnpm install
+```
 
-### Utilities
+### Environment variables
 
-This Turborepo has some additional tools already setup for you:
+Each app reads its own `.env` file. None are committed — create them yourself:
 
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
+**`apps/web/.env.local`**
+```
+NEXT_PUBLIC_WS_BASE_URL=ws://localhost:8080
+NEXT_PUBLIC_API_BASE_URL=http://localhost:3001
+```
+
+**`apps/http-server/.env`**
+```
+DATABASE_URL=postgresql://...
+JWT_SECRET=...
+GOOGLE_CLIENT_ID=...
+GOOGLE_CLIENT_SECRET=...
+CLOUDINARY_CLOUD_NAME=...
+CLOUDINARY_API_KEY=...
+CLOUDINARY_API_SECRET=...
+API_BASE_URL=http://localhost:3001
+FRONTEND_BASE_URL=http://localhost:3000
+```
+
+**`apps/ws-server/.env`**
+```
+JWT_SECRET=...
+```
+
+**`packages/db/.env`**
+```
+DATABASE_URL=postgresql://...
+```
+
+`JWT_SECRET` must match between `http-server` and `ws-server` since the WebSocket server verifies the same JWT issued at login.
+
+### Generate the Prisma client and run migrations
+
+```sh
+pnpm db:generate   # or: turbo run db:generate
+pnpm exec turbo run db:migrate
+```
+
+### Run everything in dev mode
+
+```sh
+pnpm dev
+```
+
+This runs `web` (port 3000), `http-server` (port 3001), and `ws-server` (port 8080) in parallel via Turborepo.
+
+To run a single app, use a filter:
+
+```sh
+pnpm exec turbo run dev --filter=web
+pnpm exec turbo run dev --filter=http-server
+pnpm exec turbo run dev --filter=ws-server
+```
 
 ### Build
 
-To build all apps and packages, run the following command:
-
-```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build
-yarn dlx turbo build
-pnpm exec turbo build
+```sh
+pnpm build
 ```
 
-You can build a specific package by using a [filter](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters):
+## How it works
 
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build --filter=docs
+1. A user signs up/logs in (`apps/http-server`) and receives a JWT stored in a secure cookie.
+2. They create or join a room — rooms are public (joinable via a share key) or private (admin-only).
+3. Opening a room (`/canvas/[roomId]` in `apps/web`) opens a WebSocket connection to `apps/ws-server`, authenticated with the JWT.
+4. Drawing a shape sends a `chat_insert`/`chat_update`/`chat_delete` message over the socket; the server validates/sanitizes it, persists it as an `Event` row, and broadcasts it to everyone else in the room.
+5. Invoking the AI assistant sends the current viewport, existing shapes, and chat history to `POST /api/ai`, where a LangChain agent backed by Gemini returns a structured list of shape actions, which the frontend then applies to the canvas and syncs like any other edit.
 
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build --filter=docs
-yarn exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-```
+## Scripts (root)
 
-### Develop
-
-To develop all apps and packages, run the following command:
-
-```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev
-yarn exec turbo dev
-pnpm exec turbo dev
-```
-
-You can develop a specific package by using a [filter](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters):
-
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev --filter=web
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev --filter=web
-yarn exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-```
-
-### Remote Caching
-
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.com/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo login
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo login
-yarn exec turbo login
-pnpm exec turbo login
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo link
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo link
-yarn exec turbo link
-pnpm exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.com/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.com/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.com/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.com/docs/reference/configuration)
-- [CLI Usage](https://turborepo.com/docs/reference/command-line-reference)
+| Script | Description |
+|---|---|
+| `pnpm dev` | Run all apps in dev mode |
+| `pnpm build` | Build all apps/packages |
+| `pnpm lint` | Lint all apps/packages |
+| `pnpm check-types` | Type-check all apps/packages |
+| `pnpm format` | Format the repo with Prettier |
