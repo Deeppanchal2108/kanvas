@@ -23,7 +23,7 @@ It's a [Turborepo](https://turborepo.com/) monorepo with three deployable apps (
 | Realtime (`apps/ws-server`) | Node.js `ws`, JWT-authenticated WebSocket connections |
 | Database (`packages/db`) | PostgreSQL via Prisma |
 | Shared validation (`packages/common`) | Zod schemas used across frontend and backend |
-| Tooling | pnpm workspaces, Turborepo, ESLint, Prettier, TypeScript |
+| Tooling | pnpm workspaces, Turborepo, ESLint, Prettier, TypeScript, CI/CD |
 
 ## Monorepo layout
 
